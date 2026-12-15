@@ -100,6 +100,33 @@ button.del{border:0;background:none;color:var(--bad);cursor:pointer;font-size:16
 .mono{font-variant-numeric:tabular-nums}
 footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
 @media(max-width:640px){h1{font-size:20px}.tab{font-size:13px;padding:12px 10px 10px}.wrap{padding:0 12px 50px}}
+
+.view{display:none}
+.view.on{display:block;padding-top:20px}
+.hero{display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(135deg,#f2f9f8,#ffffff);border-color:#cfe5e3}
+.heroStat{min-width:190px;border:1px solid #cfe5e3;border-radius:12px;padding:10px 14px;background:#fff}
+.heroStat .k{font-size:11.5px;color:#5b7078;font-weight:700}
+.heroStat .v{font-size:24px;font-weight:800;color:#0c3f42}
+.heroStat .d{font-size:11.5px;color:#5b7078}
+.gantt{margin:6px 0 4px}
+.gscale{display:flex;justify-content:space-between;font-size:11px;color:#5b7078;border-bottom:1px dashed #dfe7e6;padding-bottom:3px;margin-bottom:6px}
+.grow{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.glabel{width:190px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtrack{position:relative;flex:1;height:20px;background:#f1f5f4;border-radius:6px}
+.gbar{position:absolute;top:2px;height:16px;background:linear-gradient(90deg,#128a86,#0f6b6b);border-radius:5px;
+  color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;min-width:34px}
+.gstrip{position:relative;height:14px;margin-top:8px;background:#f1f5f4;border-radius:6px}
+.gbreak{position:absolute;top:0;height:14px;background:repeating-linear-gradient(45deg,#e3ecea,#e3ecea 4px,#f6faf9 4px,#f6faf9 8px);
+  border-radius:5px;font-size:9.5px;color:#5b7078;text-align:center;line-height:14px}
+.chair{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+.cblock{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;border:1px solid #dfe7e6;border-radius:9px;padding:7px 10px;background:#fff;font-size:12.5px}
+.cblock .ct{font-variant-numeric:tabular-nums;color:#5b7078;font-size:11.5px}
+.cblock .cd{font-size:11px;color:#5b7078}
+.cblock.p{border-right:4px solid #0f6b6b}
+.cblock.idle{border-right:4px solid #c8a24a;background:#fdf8ec}
+.cblock.brk{border-right:4px solid #cfd8d6;background:#f6f8f7;color:#5b7078}
+@media(max-width:640px){.glabel{width:110px;font-size:11px}.cblock{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -117,29 +144,42 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
 </header>
 <nav class="tabs">
   <div class="wrap">
-    <button class="tab on" data-p="p1">المواعيد</button>
-    <button class="tab" data-p="p2">إعدادات اليوم</button>
-    <button class="tab" data-p="p3">الخطة</button>
-    <button class="tab" data-p="p4">المنهج العلمي</button>
+    <button class="tab on" data-v="home">الرئيسية</button>
+    <button class="tab" data-v="appt">المواعيد</button>
+    <button class="tab" data-v="set">إعدادات اليوم</button>
+    <button class="tab" data-v="plan">الجدول</button>
+    <button class="tab" data-v="cmp">قبل وبعد</button>
+    <button class="tab" data-v="sci">المنهج العلمي</button>
+    <button class="tab" data-v="help">مساعدة</button>
   </div>
 </nav>
-<section class="panel on" id="p1">
+<main class="wrap">
+
+<!-- ===== الرئيسية ===== -->
+<section class="view on" id="v-home">
+  <div class="card hero">
+    <div>
+      <h2 style="font-size:20px;margin:0 0 6px">خطة يوم العيادة</h2>
+      <p class="hint" style="margin:0 0 10px">بيانات اليوم جاهزة. دوس الزرار وهتشوف ملخص اليوم، والجدول المقترح، والفرق عن الطريقة الحالية.</p>
+      <button class="primary" id="goHome">احسب خطة اليوم</button>
+    </div>
+    <div class="heroStat" id="heroStat"></div>
+  </div>
+  <div id="homeOut"><div class="card"><p class="small" style="margin:0">لسه مفيش خطة محسوبة. دوس «احسب خطة اليوم».</p></div></div>
+</section>
+
+<!-- ===== المواعيد ===== -->
+<section class="view" id="v-appt">
   <div class="card">
     <h2>مواعيد اليوم</h2>
-    <p class="hint">كل سطر مريض واحد: نوع الزيارة بيحدد المدة الافتراضية، والإلحاح بيحدد أولويته، و«ميعاد الوصول» هو الميعاد اللي العيادة بلّغته للمريض. لو المريض بيقدر ييجي الصبح بس أو بعد الظهر بس اختار النافذة.</p>
+    <p class="hint">كل سطر مريض واحد: نوع الزيارة بيحدد المدة الافتراضية، والإلحاح بيحدد أولويته، و«ميعاد الوصول» هو الميعاد اللي العيادة بلّغته للمريض.</p>
     <div class="tblwrap">
       <table id="ptbl">
-        <thead>
-          <tr>
-            <th style="min-width:150px">اسم المريض</th>
-            <th style="min-width:120px">نوع الزيارة</th>
-            <th style="min-width:80px">المدة <span class="unit">(دقيقة)</span></th>
-            <th style="min-width:95px">الإلحاح</th>
-            <th style="min-width:110px">يقدر ييجي</th>
-            <th style="min-width:95px">ميعاد الوصول</th>
-            <th style="width:36px"></th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th style="min-width:150px">اسم المريض</th><th style="min-width:120px">نوع الزيارة</th>
+          <th style="min-width:80px">المدة <span class="unit">(دقيقة)</span></th><th style="min-width:95px">الإلحاح</th>
+          <th style="min-width:110px">يقدر ييجي</th><th style="min-width:95px">ميعاد الوصول</th><th style="width:36px"></th>
+        </tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -150,10 +190,11 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
   </div>
 </section>
 
-<section class="panel" id="p2">
+<!-- ===== الإعدادات ===== -->
+<section class="view" id="v-set">
   <div class="card">
     <h2>إعدادات اليوم</h2>
-    <p class="hint">مواعيد العمل والاستراحة. المدد بالدقايق من بداية اليوم.</p>
+    <p class="hint">مواعيد العمل والاستراحة ونص اليوم. الأوقات بصيغة ٢٤ ساعة زي 09:30.</p>
     <div class="row">
       <div class="field"><label>بداية العمل</label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sStart" value="09:00"></div>
       <div class="field"><label>نهاية العمل</label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sEnd" value="17:00"></div>
@@ -163,27 +204,53 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
     <div class="row" style="margin-top:12px">
       <div class="field"><label>نص اليوم <span class="unit">(آخر ميعاد للصباح / أول ميعاد للبعد الظهر)</span></label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sSplit" value="12:00"></div>
       <div class="field"><label>أقصى انتظار مقبول للحالة العاجلة <span class="unit">(دقيقة)</span></label><input type="number" id="sLimit" value="45" min="0" max="240" step="5"></div>
-      <div class="field"><label>الالتزام بالحد ده كقيد صارم؟</label>
-        <select id="sEnforce"><option value="0">لا · الوزن بس (أنصح بده)</option><option value="1">أيوه · قيد صارم</option></select>
-      </div>
+      <div class="field"><label>الالتزام بالحد ده كقيد صارم؟</label><select id="sEnforce"><option value="0">لا · الوزن بس (أنصح بده)</option><option value="1">أيوه · قيد صارم</option></select></div>
     </div>
-    <div class="note ok">الكرسي واحد والطبيب واحد، فمريض واحد بس بيتعالج في نفس اللحظة. لو العيادة عندها كرسيين، اقسم قايمة المواعيد على يومين أو استخدم الأداة لكل كرسي لوحده.</div>
+    <div class="note ok">الكرسي واحد والطبيب واحد، فمريض واحد بس بيتعالج في نفس اللحظة. لو العيادة عندها كرسيين، استخدم الأداة لكل كرسي لوحده.</div>
   </div>
 </section>
 
-<section class="panel" id="p3">
+<!-- ===== الجدول ===== -->
+<section class="view" id="v-plan">
   <div class="card">
-    <h2>خطة اليوم</h2>
-    <p class="hint">دوس الزرار والأداة بتحسب ترتيب المواعيد اللي بيقلل مجموع انتظار المرضى (بأوزان الإلحاح) + الوقت الضايع للطبيب، وبتديك ميعاد جديد لكل مريض.</p>
-    <div class="row" style="align-items:center;gap:14px">
-      <button class="primary" id="goBtn">احسب خطة اليوم</button>
-      <span class="small" id="goHint">بيانات افتراضية جاهزة · تقدر تعدّلها من تاب المواعيد.</span>
-    </div>
-    <div id="out"></div>
+    <h2>الجدول المقترح</h2>
+    <p class="hint">ترتيب المواعيد على الكرسي، وميعاد جديد لكل مريض. الأعمدة الزمنية تحت بتوضح يوم الطبيب من أول لآخر ساعة.</p>
+    <div class="row" style="align-items:center;gap:12px"><button class="primary" id="goPlan">احسب خطة اليوم</button></div>
+    <div id="planOut"></div>
   </div>
 </section>
 
-<section class="panel" id="p4">
+<!-- ===== قبل وبعد ===== -->
+<section class="view" id="v-cmp">
+  <div class="card">
+    <h2>قبل وبعد</h2>
+    <p class="hint">نفس المرضى ونفس المدد ونفس مواعيد الوصول: الترتيب الحالي (بالوصول) مقابل ترتيب الأداة.</p>
+    <div class="row" style="align-items:center;gap:12px"><button class="primary" id="goCmp">احسب المقارنة</button></div>
+    <div id="cmpOut"></div>
+  </div>
+</section>
+
+<!-- ===== المساعدة ===== -->
+<section class="view" id="v-help">
+  <div class="card">
+    <h2>إزاي العيادة تستخدم الأداة</h2>
+    <ol style="padding-inline-start:18px">
+      <li><b>الصبح:</b> افتح تاب «المواعيد» واكتب مواعيد اليوم زي ما هي في دفتر الاستقبال: اسم المريض، نوع الزيارة، الإلحاح، وميعاد وصوله.</li>
+      <li><b>راجع الإعدادات</b> لو يوم العمل أو الاستراحة مختلفة عن المعتاد.</li>
+      <li><b>دوس «احسب خطة اليوم»</b> وافتح تاب «الجدول»: هتلاقي ترتيب المواعيد والميعاد الجديد لكل مريض.</li>
+      <li><b>بلّغ المرضى</b> بالمواعيد الجديدة (تليفون أو رسالة). اللي مش ممكن تبلغه، سيبه في ميعاده القديم والأداة بتحسب انتظاره.</li>
+      <li><b>افتح «قبل وبعد»</b> في آخر اليوم أو قبل اجتماع العيادة، عشان تشوف الفرق بالأرقام.</li>
+    </ol>
+    <h3>أسئلة متكررة</h3>
+    <p><b>ليه الأداة بتطلع ميعاد جديد بدل ما ترتب المواعيد القديمة بس؟</b> لأن الانتظار الحقيقي سببه إن كل الناس جايين في نفس الفترة. ترتيب المواعيد القديمة بيقلل الانتظار، لكن الميعاد الجديد بيصفّره تقريبًا.</p>
+    <p><b>هل الحل مضمون إنه الأفضل؟</b> أيوه لعدد مواعيد ١٢ أو أقل (حل دقيق). لو أكتر، الأداة بتحل بطريقة قريبة من الأمثل وبتقول ده صريح.</p>
+    <p><b>اليوم مش عايز يخلص، أعمل إيه؟</b> الأداة بتحذرك. جرّب تمديد نهاية اليوم، أو شيل مريض، أو فك قيد «الصبح بس / بعد الظهر بس» من مريض مرن.</p>
+    <p><b>الكرسي واحد؟</b> أيوه. لو عندك كرسيين، اقسم القايمة على كرسيين وشغّل الأداة مرة لكل واحد.</p>
+  </div>
+</section>
+
+<section class="view" id="v-sci">
+<section class="view" id="v-sci-inner">
   <div class="card">
     <h2>المنهج العلمي ورا الأداة</h2>
     <p class="hint">المشكلة، والمتغيرات، ودالة الهدف، والقيود، وطريقة الحل · بشكل صريح.</p>
@@ -206,10 +273,10 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
     <p>الترتيب لوحده مش سحر: لو اليوم محجوز أكتر من طاقته، مفيش ترتيب بيمنع الانتظار. الأداة بتطلعلك «الميعاد الجديد» لكل مريض، ولو العيادة بلّغت الناس بالمواعيد الجديدة دي، الانتظار الفعلي في الاستقبال يبقى صفر تقريبًا لأن كل مريض بييجي في ميعاده. ولو مريض مستحيل يتشاف في يومه، الأداة بتحذرك بصراحة إن اليوم محتاج تأجيل أو تمديد.</p>
   </div>
 </section>
-<footer class="foot">أداة جدولة مواعيد · يوم عمل واحد · كرسي واحد</footer>
-<script>
-/* ===================== محرك الجدولة ===================== */
-/* محرك جدولة مواعيد عيادة أسنان — ترتيب المواعيد على كرسي واحد */
+</section>
+</main>
+<footer class="foot">عيادة الشفاء لطب الأسنان · أداة جدولة مواعيد · يوم عمل واحد · كرسي واحد</footer>
+<script>/* محرك جدولة مواعيد عيادة أسنان — ترتيب المواعيد على كرسي واحد */
 (function (root) {
   "use strict";
 
@@ -418,199 +485,192 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DentistSolver = api;
 })(typeof window !== "undefined" ? window : this);
-
 </script>
-<script>
-/* ===================== بيانات وواجهة ===================== */
-const TYPES = [["فحص",15],["تنظيف",30],["حشو",45],["خلع",30],["علاج عصب",60],["علاج جذور",60],["تركيب تاج",45]];
-const LEVELS = [["عادي",1],["مهم",3],["عاجل",10]];
-const WINS = [["أي وقت","any"],["الصبح بس","am"],["بعد الظهر بس","pm"]];
-
-let patients = [
-  {n:"محمود السيد",     t:"علاج عصب",  p:60, w:3,  win:"any", at:"09:00"},
-  {n:"مريم حسن",        t:"حشو",       p:45, w:3,  win:"am",  at:"09:30"},
-  {n:"كريم مصطفى",      t:"خلع",       p:30, w:10, win:"any", at:"10:00"},
-  {n:"سلمى عبد الرحمن", t:"فحص",       p:15, w:1,  win:"any", at:"10:30"},
-  {n:"هالة فتحي",       t:"تنظيف",     p:30, w:1,  win:"any", at:"11:00"},
-  {n:"أحمد جمال",       t:"فحص",       p:15, w:1,  win:"any", at:"11:30"},
-  {n:"يوسف إبراهيم",    t:"علاج جذور", p:60, w:3,  win:"any", at:"12:00"},
-  {n:"نورهان عادل",     t:"حشو",       p:45, w:1,  win:"pm",  at:"12:30"},
-  {n:"دينا طارق",       t:"تنظيف",     p:30, w:1,  win:"pm",  at:"13:30"},
-  {n:"سارة منير",       t:"فحص",       p:15, w:1,  win:"pm",  at:"14:00"},
-  {n:"هدى مصطفى",       t:"حشو",       p:45, w:1,  win:"pm",  at:"14:30"}
+<script>const TYPES=[["فحص",15],["تنظيف",30],["حشو",45],["خلع",30],["علاج عصب",60],["علاج جذور",60],["تركيب تاج",45]];
+const LEVELS=[["عادي",1],["مهم",3],["عاجل",10]];
+const WINS=[["أي وقت","any"],["الصبح بس","am"],["بعد الظهر بس","pm"]];
+let patients=[
+ {n:"محمود السيد",t:"علاج عصب",p:60,w:3,win:"any",at:"09:00"},
+ {n:"مريم حسن",t:"حشو",p:45,w:3,win:"am",at:"09:30"},
+ {n:"كريم مصطفى",t:"خلع",p:30,w:10,win:"any",at:"10:00"},
+ {n:"سلمى عبد الرحمن",t:"فحص",p:15,w:1,win:"any",at:"10:30"},
+ {n:"هالة فتحي",t:"تنظيف",p:30,w:1,win:"any",at:"11:00"},
+ {n:"أحمد جمال",t:"فحص",p:15,w:1,win:"any",at:"11:30"},
+ {n:"يوسف إبراهيم",t:"علاج جذور",p:60,w:3,win:"any",at:"12:00"},
+ {n:"نورهان عادل",t:"حشو",p:45,w:1,win:"pm",at:"12:30"},
+ {n:"دينا طارق",t:"تنظيف",p:30,w:1,win:"pm",at:"13:30"},
+ {n:"سارة منير",t:"فحص",p:15,w:1,win:"pm",at:"14:00"},
+ {n:"هدى مصطفى",t:"حشو",p:45,w:1,win:"pm",at:"14:30"}
 ];
+let LAST=null;
+const $=s=>document.querySelector(s);
+const toMin=s=>{const a=String(s||"").split(":");return (+a[0])*60+(+(a[1]||0));};
+const toHHMM=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.round(m%60)).padStart(2,"0");
+const lvlName=w=>w>=10?"عاجل":(w>=3?"مهم":"عادي");
+const lvlCls=w=>w>=10?"b-urgent":(w>=3?"b-mid":"b-norm");
+const okTime=v=>/^\s*\d{1,2}\s*:\s*\d{1,2}\s*$/.test(String(v))&&!isNaN(toMin(v));
 
-const $ = s => document.querySelector(s);
-const toMin = s => { const a = String(s||"0:0").split(":"); return (+a[0])*60 + (+(a[1]||0)); };
-const toHHMM = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(Math.round(m%60)).padStart(2,"0");
-const lvlName = w => w>=10 ? "عاجل" : (w>=3 ? "مهم" : "عادي");
-const lvlCls  = w => w>=10 ? "b-urgent" : (w>=3 ? "b-mid" : "b-norm");
-
-document.querySelectorAll(".tab").forEach(b=>{
-  b.onclick = () => {
-    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
-    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));
-    b.classList.add("on");
-    document.getElementById(b.dataset.p).classList.add("on");
-    window.scrollTo({top:0,behavior:"smooth"});
-  };
-});
+document.querySelectorAll(".tab").forEach(b=>{b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");document.getElementById("v-"+b.dataset.v).classList.add("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+};});
 
 function renderRows(){
-  const tb = $("#rows");
-  tb.innerHTML = patients.map((p,i)=>`
+  $("#rows").innerHTML=patients.map((p,i)=>`
     <tr data-i="${i}">
       <td><input data-f="n" value="${p.n.replace(/"/g,"&quot;")}" placeholder="اسم المريض"></td>
-      <td><select data-f="t">${TYPES.map(([k,v])=>`<option ${p.t===k?"selected":""}>${k}</option>`).join("")}</select></td>
+      <td><select data-f="t">${TYPES.map(([k])=>`<option ${p.t===k?"selected":""}>${k}</option>`).join("")}</select></td>
       <td><input data-f="p" type="number" min="5" max="180" step="5" value="${p.p}"></td>
       <td><select data-f="w">${LEVELS.map(([k,v])=>`<option value="${v}" ${p.w===v?"selected":""}>${k}</option>`).join("")}</select></td>
       <td><select data-f="win">${WINS.map(([k,v])=>`<option value="${v}" ${p.win===v?"selected":""}>${k}</option>`).join("")}</select></td>
       <td><input data-f="at" type="text" inputmode="numeric" dir="ltr" class="tm" value="${p.at}"></td>
       <td><button class="del" title="امسح" data-del="${i}">✕</button></td>
     </tr>`).join("");
-  const tot = patients.reduce((a,p)=>a+(+p.p||0),0);
-  $("#sumLine").textContent = patients.length + " مريض · إجمالي وقت العلاج " + tot + " دقيقة (" + (tot/60).toFixed(1) + " ساعة)";
+  sumLine();
 }
-
-$("#rows").addEventListener("input", e=>{
-  const tr = e.target.closest("tr"); if(!tr) return;
-  const i = +tr.dataset.i, f = e.target.dataset.f; if(!f) return;
-  if(f==="p") patients[i].p = Math.max(5, Math.min(180, +e.target.value||5));
-  else if(f==="w") patients[i].w = +e.target.value;
-  else if(f==="t"){ patients[i].t = e.target.value;
-    const hit = TYPES.find(x=>x[0]===e.target.value); if(hit) patients[i].p = hit[1];
-    renderRows(); return;
-  }
-  else patients[i][f] = e.target.value;
-  const tot = patients.reduce((a,p)=>a+(+p.p||0),0);
-  $("#sumLine").textContent = patients.length + " مريض · إجمالي وقت العلاج " + tot + " دقيقة (" + (tot/60).toFixed(1) + " ساعة)";
+function sumLine(){
+  const tot=patients.reduce((a,p)=>a+(+p.p||0),0);
+  $("#sumLine").textContent=patients.length+" مريض · إجمالي وقت العلاج "+tot+" دقيقة ("+(tot/60).toFixed(1)+" ساعة)";
+  $("#dayTag").textContent=patients.length+" مريض · كرسي علاج واحد";
+}
+$("#rows").addEventListener("input",e=>{
+  const tr=e.target.closest("tr");if(!tr)return;
+  const i=+tr.dataset.i,f=e.target.dataset.f;if(!f)return;
+  if(f==="p")patients[i].p=Math.max(5,Math.min(180,+e.target.value||5));
+  else if(f==="w")patients[i].w=+e.target.value;
+  else if(f==="t"){patients[i].t=e.target.value;const h=TYPES.find(x=>x[0]===e.target.value);if(h)patients[i].p=h[1];renderRows();return;}
+  else patients[i][f]=e.target.value;
+  sumLine();
 });
-$("#rows").addEventListener("change", e=>{ if(e.target.dataset.f==="w") renderRows(); });
-$("#rows").addEventListener("click", e=>{
-  const b = e.target.closest("[data-del]"); if(!b) return;
-  patients.splice(+b.dataset.del,1); renderRows();
-});
-$("#addRow").onclick = ()=>{
-  patients.push({n:"مريض جديد", t:"فحص", p:15, w:1, win:"any", at:"15:00"});
-  renderRows();
-};
-renderRows();
+$("#rows").addEventListener("change",e=>{if(e.target.dataset.f==="w")renderRows();});
+$("#rows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;patients.splice(+b.dataset.del,1);renderRows();});
+$("#addRow").onclick=()=>{patients.push({n:"مريض جديد",t:"فحص",p:15,w:1,win:"any",at:"15:00"});renderRows();};
 
 function buildCfg(){
-  const raw = [$("#sStart").value,$("#sEnd").value,$("#sB1").value,$("#sB2").value,$("#sSplit").value]
-    .concat(patients.map(p=>p.at));
-  const bad = raw.filter(v=>isNaN(toMin(v)) || !/^\s*\d{1,2}\s*:\s*\d{1,2}\s*$/.test(String(v)));
-  if (bad.length) return {badTime: bad[0]};
-  const enforce = $("#sEnforce").value === "1";
-  const limit = +$("#sLimit").value || 0;
-  return {
-    start: toMin($("#sStart").value), end: toMin($("#sEnd").value),
-    split: toMin($("#sSplit").value),
-    breakStart: toMin($("#sB1").value), breakEnd: toMin($("#sB2").value),
-    urgentLimit: limit, enforceUrgent: enforce,
-    jobs: patients.map((p,i)=>{
-      const r = toMin(p.at);
-      return {id:i, name:p.n, type:p.t, p:+p.p, w:+p.w, win:p.win, r:r,
-              due: (enforce && +p.w>=10) ? r+limit : null};
-    })
-  };
+  const vals={start:$("#sStart").value,end:$("#sEnd").value,b1:$("#sB1").value,b2:$("#sB2").value,split:$("#sSplit").value};
+  for(const k in vals) if(!okTime(vals[k])) return {bad:vals[k]};
+  for(const p of patients) if(!okTime(p.at)) return {bad:p.at};
+  const enforce=$("#sEnforce").value==="1", limit=+$("#sLimit").value||0;
+  return {start:toMin(vals.start),end:toMin(vals.end),split:toMin(vals.split),
+    breakStart:toMin(vals.b1),breakEnd:toMin(vals.b2),urgentLimit:limit,enforceUrgent:enforce,
+    jobs:patients.map((p,i)=>{const r=toMin(p.at);return {id:i,name:p.n,type:p.t,p:+p.p,w:+p.w,win:p.win,r:r,due:(enforce&&+p.w>=10)?r+limit:null};})};
 }
-
-const diff = (a,b,goodDown=true) => {
-  const d = b - a;
-  if (Math.abs(d) < 0.5) return `<span class="small">زي ما هو</span>`;
-  const cls = (d<0)===goodDown ? "up" : "down";
-  const word = d<0 ? "أقل بـ" : "أكتر بـ";
-  return `<span class="${cls}">${word} ${Math.abs(Math.round(d))}</span>`;
-};
-
-function card(k, before, after, unit, goodDown){
-  return `<div class="kpi"><div class="k">${k}</div>
-    <div class="v mono">${after} <span class="small">${unit||""}</span></div>
-    <div class="d">قبل: ${before} ${unit||""} · ${diff(before,after,goodDown)}</div></div>`;
+function compute(){
+  const C=buildCfg();
+  if(C.bad!==undefined){LAST={error:`الوقت «${C.bad}» مش مكتوب صح. اكتبه بصيغة ٢٤ ساعة زي 09:30.`};renderAll();return;}
+  if(!C.jobs.length){LAST={error:"ضيف مريض واحد على الأقل."};renderAll();return;}
+  if(C.end<=C.start){LAST={error:"نهاية اليوم لازم تكون بعد بدايته."};renderAll();return;}
+  const R=DentistSolver.solve(C);
+  LAST={C:C,R:R};
+  renderAll();
 }
-function timeCard(k, beforeMin, afterMin, endMin){
-  const d = afterMin - beforeMin, cls = d<=0 ? "up" : "down";
-  const txt = Math.abs(d)<1 ? "زي ما هو" : `<span class="${cls}">${d<0?"أقل بـ":"أكتر بـ"} ${Math.abs(Math.round(d))} دقيقة</span>`;
-  return `<div class="kpi"><div class="k">${k}</div>
-    <div class="v mono">${toHHMM(afterMin)}</div>
-    <div class="d">قبل: ${toHHMM(beforeMin)} · ${txt}</div></div>`;
-}
+const diff=(a,b,goodDown=true)=>{const d=b-a;if(Math.abs(d)<0.5)return `<span class="small">زي ما هو</span>`;
+  const cls=(d<0)===goodDown?"up":"down";return `<span class="${cls}">${d<0?"أقل بـ":"أكتر بـ"} ${Math.abs(Math.round(d))}</span>`;};
 
-function renderOut(){
-  const C = buildCfg(), out = $("#out");
-  if (C.badTime !== undefined){
-    out.innerHTML = `<div class="note bad">الوقت «${C.badTime}» مش مكتوب صح. اكتب الوقت بصيغة ٢٤ ساعة زي <b dir="ltr">09:30</b> أو <b dir="ltr">14:00</b>.</div>`;
-    return;
-  }
-  if (C.jobs.length === 0){ out.innerHTML = `<div class="note warn">ضيف مريض واحد على الأقل الأول.</div>`; return; }
-  if (C.end <= C.start){ out.innerHTML = `<div class="note bad">نهاية اليوم لازم تكون بعد بدايته.</div>`; return; }
-
-  const R = DentistSolver.solve(C);
-  if (!R.feasible){
-    out.innerHTML = `<div class="note bad"><b>مفيش خطة ممكنة.</b> مجموع مدد العلاج والمواعيد مايسمحش إن كل المرضى يتشافوا في حدود يوم العمل (${toHHMM(C.start)}–${toHHMM(C.end)}) مع نوافذ الصبح/بعد الظهر والاستراحة. جرّب: قلل عدد المواعيد، أو مدّد نهاية اليوم، أو شيل قيد النافذة من مريض.</div>`;
-    return;
-  }
-  const b = R.baselineM, p = R.planM;
-  const rows = R.plan.rows, brows = R.baseline.rows;
-
-  let html = `<div class="kpis">
-    ${card("إجمالي انتظار المرضى", b.totalWait, p.totalWait, "دقيقة", true)}
-    ${card("متوسط الانتظار", Math.round(b.avgWait), Math.round(p.avgWait), "دقيقة", true)}
-    ${card("أطول انتظار لمريض", b.maxWait, p.maxWait, "دقيقة", true)}
-    ${card("وقت الطبيب الضايع", b.idle, p.idle, "دقيقة", true)}
-    ${timeCard("نهاية اليوم", b.finish, p.finish, C.end)}
+function kpi(k,v,sub){return `<div class="kpi"><div class="k">${k}</div><div class="v mono">${v}</div><div class="d">${sub||""}</div></div>`;}
+function renderHome(){
+  const el=$("#homeOut"), hero=$("#heroStat");
+  if(!LAST){el.innerHTML=`<div class="card"><p class="small" style="margin:0">لسه مفيش خطة محسوبة.</p></div>`;hero.innerHTML="";return;}
+  if(LAST.error){el.innerHTML=`<div class="note bad">${LAST.error}</div>`;hero.innerHTML="";return;}
+  const {C,R}=LAST;
+  if(!R.feasible){el.innerHTML=`<div class="note bad"><b>مفيش خطة ممكنة.</b> مجموع مدد العلاج مايسمحش إن كل المرضى يتشافوا في حدود يوم العمل (${toHHMM(C.start)}–${toHHMM(C.end)}) مع نوافذ الصبح/بعد الظهر والاستراحة. جرّب تقلل عدد المواعيد، أو تمدد نهاية اليوم، أو تفك قيد النافذة من مريض.</div>`;
+    hero.innerHTML=`<div class="k">حالة اليوم</div><div class="v" style="color:#b91c1c">مش ممكن</div><div class="d">محتاج تعديل</div>`;return;}
+  const b=R.baselineM,p=R.planM;
+  hero.innerHTML=`<div class="k">وقت العلاج المطلوب</div><div class="v mono">${C.jobs.reduce((a,j)=>a+j.p,0)}<span class="small"> دقيقة</span></div>
+    <div class="d">${C.jobs.length} مريض · نهاية اليوم ${toHHMM(p.finish)}</div>`;
+  el.innerHTML=`<div class="kpis">
+    ${kpi("إجمالي انتظار المرضى",p.totalWait+" د",`قبل ${b.totalWait} د · ${diff(b.totalWait,p.totalWait)}`)}
+    ${kpi("متوسط الانتظار",Math.round(p.avgWait)+" د",`قبل ${Math.round(b.avgWait)} د · ${diff(b.avgWait,p.avgWait)}`)}
+    ${kpi("وقت الطبيب الضايع",p.idle+" د",`قبل ${b.idle} د · ${diff(b.idle,p.idle)}`)}
+    ${kpi("نهاية اليوم",toHHMM(p.finish),`قبل ${toHHMM(b.finish)} · ${diff(b.finish,p.finish)}`)}
+    ${kpi("انتظار المستعجل",Math.round(p.urgentAvg)+" د",`قبل ${Math.round(b.urgentAvg)} د`)}
+    ${kpi("حالة الحل",R.optimal?"أمثل مضمون":"قريب من الأمثل",R.optimal?"DP على "+Math.pow(2,C.jobs.length)+" مجموعة":"بحث محلي")}
+  </div>
+  <div class="card"><h3 style="margin-top:0">أول ٤ مواعيد في الخطة</h3>
+    <div class="tblwrap"><table><thead><tr><th>الميعاد</th><th>المريض</th><th>الزيارة</th><th>المدة</th><th>الإلحاح</th></tr></thead><tbody>
+    ${R.plan.rows.slice(0,4).map(r=>{const j=C.jobs[r.i];return `<tr><td class="mono">${toHHMM(r.start)}</td><td>${j.name}</td><td>${j.type}</td><td class="mono">${j.p} د</td><td><span class="badge ${lvlCls(j.w)}">${lvlName(j.w)}</span></td></tr>`;}).join("")}
+    </tbody></table></div>
+    <p class="small" style="margin:8px 0 0">الجدول الكامل والخط الزمني في تاب <b>الجدول</b>، والمقارنة الكاملة في تاب <b>قبل وبعد</b>.</p>
   </div>`;
-
-  html += `<h3>مقارنة بالطريقة الحالية (الترتيب بالوصول)</h3>
-  <div class="tblwrap"><table>
-    <thead><tr><th>المقياس</th><th>الطريقة الحالية</th><th>الخطة</th><th>الفرق</th></tr></thead>
-    <tbody>
-      <tr><td>إجمالي انتظار المرضى</td><td class="mono">${b.totalWait} د</td><td class="mono">${p.totalWait} د</td><td>${diff(b.totalWait,p.totalWait)}</td></tr>
-      <tr><td>متوسط الانتظار للمريض</td><td class="mono">${Math.round(b.avgWait)} د</td><td class="mono">${Math.round(p.avgWait)} د</td><td>${diff(b.avgWait,p.avgWait)}</td></tr>
-      <tr><td>أطول انتظار</td><td class="mono">${b.maxWait} د</td><td class="mono">${p.maxWait} د</td><td>${diff(b.maxWait,p.maxWait)}</td></tr>
-      <tr><td>متوسط انتظار الحالات المستعجلة (مهم + عاجل)</td><td class="mono">${Math.round(b.urgentAvg)} د</td><td class="mono">${Math.round(p.urgentAvg)} د</td><td>${diff(b.urgentAvg,p.urgentAvg)}</td></tr>
-      <tr><td>وقت الطبيب الضايع</td><td class="mono">${b.idle} د</td><td class="mono">${p.idle} د</td><td>${diff(b.idle,p.idle)}</td></tr>
-      <tr><td>نهاية اليوم</td><td class="mono">${toHHMM(b.finish)}</td><td class="mono">${toHHMM(p.finish)}</td><td>${diff(b.finish,p.finish)}</td></tr>
-    </tbody></table></div>`;
-
-  html += `<h3>جدول اليوم المقترح</h3>
+}
+function gantt(C,R){
+  const t0=C.start,t1=C.end,span=t1-t0;
+  const pct=m=>((m-t0)/span*100).toFixed(2)+"%";
+  const rows=R.plan.rows.map((r,k)=>{const j=C.jobs[r.i];
+    return `<div class="grow"><div class="glabel"><span class="badge ${lvlCls(j.w)}">${lvlName(j.w)}</span> ${j.name}</div>
+      <div class="gtrack"><div class="gbar" style="right:${pct(r.start)};width:${((r.end-r.start)/span*100).toFixed(2)}%">${toHHMM(r.start)}</div></div></div>`;}).join("");
+  const brk=C.bEnd>C.bStart?`<div class="gbreak" style="right:${pct(C.bStart)};width:${((C.bEnd-C.bStart)/span*100).toFixed(2)}%">استراحة</div>`:"";
+  return `<div class="gantt"><div class="gscale"><span>${toHHMM(t0)}</span><span>${toHHMM((t0+t1)/2)}</span><span>${toHHMM(t1)}</span></div>${rows}<div class="gstrip">${brk}</div></div>`;
+}
+function chair(C,R){
+  const items=[];
+  let prev=C.start;
+  R.plan.rows.forEach(r=>{const j=C.jobs[r.i];
+    if(r.start>prev)items.push({t:"idle",a:prev,b:r.start});
+    items.push({t:"p",a:r.start,b:r.end,j:j,w:r.wait});
+    prev=r.end;});
+  if(C.bEnd>C.bStart&&!(prev>=C.bEnd))items.push({t:"brk",a:C.bStart,b:C.bEnd});
+  items.sort((x,y)=>x.a-y.a);
+  return `<div class="chair">${items.map(it=>{
+    if(it.t==="idle")return `<div class="cblock idle"><span class="ct">${toHHMM(it.a)} – ${toHHMM(it.b)}</span><b>وقت ضايع</b><span class="cd">${it.b-it.a} دقيقة</span></div>`;
+    if(it.t==="brk")return `<div class="cblock brk"><span class="ct">${toHHMM(it.a)} – ${toHHMM(it.b)}</span><b>استراحة الطبيب</b><span class="cd">${it.b-it.a} دقيقة</span></div>`;
+    return `<div class="cblock p"><span class="ct">${toHHMM(it.a)} – ${toHHMM(it.b)}</span><b>${it.j.name}</b><span class="cd">${it.j.type} · ${it.j.p} دقيقة</span></div>`;}).join("")}</div>`;
+}
+function renderPlan(){
+  const el=$("#planOut");
+  if(!LAST){el.innerHTML=`<p class="small">لسه مفيش خطة محسوبة.</p>`;return;}
+  if(LAST.error){el.innerHTML=`<div class="note bad">${LAST.error}</div>`;return;}
+  const {C,R}=LAST;
+  if(!R.feasible){el.innerHTML=`<div class="note bad">مفيش خطة ممكنة بالبيانات دي.</div>`;return;}
+  const p=R.planM;
+  el.innerHTML=`
+  <h3>الترتيب والمواعيد</h3>
   <div class="tblwrap"><table>
     <thead><tr><th>#</th><th>المريض</th><th>الزيارة</th><th>المدة</th><th>الإلحاح</th><th>الميعاد الحالي</th><th>الميعاد الجديد</th><th>يخلص</th><th>الانتظار لو جه في القديم</th></tr></thead>
-    <tbody>${rows.map((r,k)=>{
-      const j = C.jobs[r.i];
-      return `<tr>
-        <td class="mono">${k+1}</td>
-        <td>${j.name}</td>
-        <td>${j.type}</td>
-        <td class="mono">${j.p} د</td>
-        <td><span class="badge ${lvlCls(j.w)}">${lvlName(j.w)}</span></td>
-        <td class="mono">${toHHMM(j.r)}</td>
-        <td class="mono" style="color:var(--teal);font-weight:800">${toHHMM(r.start)}</td>
-        <td class="mono">${toHHMM(r.end)}</td>
-        <td class="mono">${r.wait>0?r.wait+" د":"·"}</td>
-      </tr>`;
-    }).join("")}</tbody></table></div>`;
-
-  const urgentRows = rows.filter(r=>C.jobs[r.i].w>=3);
-  const uTxt = urgentRows.length ? urgentRows.map(r=>`${C.jobs[r.i].name} (${lvlName(C.jobs[r.i].w)}) يبدأ ${toHHMM(r.start)}`).join(" · ") : "مفيش حالات مستعجلة النهارده";
-
-  html += `<div class="note ok"><b>الحالات المستعجلة:</b> ${uTxt}.</div>`;
-
-  if (p.idle > 0)
-    html += `<div class="note warn"><b>فيه ${p.idle} دقيقة وقت ضايع للطبيب</b> لأن مفيش مريض جاهز في اللحظة دي. لو قدرت تجيب مريض من اللي بعد الظهر بدري، الوقت ده بيتحول لعلاج.</div>`;
-
-  const slack = C.end - p.finish;
-  html += `<div class="note ok"><b>اليوم بيخلص ${toHHMM(p.finish)}</b> · باقي ${slack} دقيقة قبل نهاية العمل (${toHHMM(C.end)}). ${slack>=30?"تقدر تستقبل مريض إضافي في الوقت ده.":"اليوم شبه مليان."}</div>`;
-
-  const method = R.optimal
-    ? `الطريقة: ${R.how} · <b>الحل أمثل ومضمون</b> (اتأكد من ${R.nJobs} موعد بـ DP على المجموعات).`
-    : `الطريقة: ${R.how} + خطوة العدالة (${R.moves} تحسين) · الحل <b>قريب من الأمثل</b> لأن عدد المواعيد أكبر من ١٢، فالحل الدقيق مش بيشتغل.`;
-  html += `<p class="small" style="margin-top:14px">${method} لو العيادة بلّغت كل مريض بميعاده الجديد، الانتظار الفعلي في الاستقبال يبقى صفر لأن كل مريض بييجي في ميعاده.</p>`;
-
-  out.innerHTML = html;
+    <tbody>${R.plan.rows.map((r,k)=>{const j=C.jobs[r.i];return `<tr>
+      <td class="mono">${k+1}</td><td>${j.name}</td><td>${j.type}</td><td class="mono">${j.p} د</td>
+      <td><span class="badge ${lvlCls(j.w)}">${lvlName(j.w)}</span></td>
+      <td class="mono">${toHHMM(j.r)}</td><td class="mono" style="color:var(--teal);font-weight:800">${toHHMM(r.start)}</td>
+      <td class="mono">${toHHMM(r.end)}</td><td class="mono">${r.wait>0?r.wait+" د":"—"}</td></tr>`;}).join("")}
+    </tbody></table></div>
+  <h3>الخط الزمني لليوم</h3>${gantt(C,R)}
+  <h3>يوم الطبيب على الكرسي</h3>${chair(C,R)}
+  <div class="note ok"><b>اليوم بيخلص ${toHHMM(p.finish)}</b> — باقي ${C.end-p.finish} دقيقة قبل نهاية العمل (${toHHMM(C.end)}). ${C.end-p.finish>=30?"تقدر تستقبل مريض إضافي في الوقت ده.":"اليوم شبه مليان."}</div>
+  <p class="small">${R.optimal?`الحل أمثل ومضمون (برمجة ديناميكية على المجموعات، ${R.nJobs} موعد).`:`الحل قريب من الأمثل (بحث محلي، ${R.moves} تحسين).`} لو العيادة بلّغت كل مريض بميعاده الجديد، الانتظار الفعلي في الاستقبال يبقى صفر.</p>`;
 }
-$("#goBtn").onclick = renderOut;
+function renderCmp(){
+  const el=$("#cmpOut");
+  if(!LAST){el.innerHTML=`<p class="small">لسه مفيش خطة محسوبة.</p>`;return;}
+  if(LAST.error){el.innerHTML=`<div class="note bad">${LAST.error}</div>`;return;}
+  const {C,R}=LAST;
+  if(!R.feasible){el.innerHTML=`<div class="note bad">مفيش خطة ممكنة بالبيانات دي.</div>`;return;}
+  const b=R.baselineM,p=R.planM;
+  el.innerHTML=`
+  <div class="tblwrap"><table>
+    <thead><tr><th>المقياس</th><th>الطريقة الحالية</th><th>الخطة</th><th>الفرق</th></tr></thead><tbody>
+    <tr><td>إجمالي انتظار المرضى</td><td class="mono">${b.totalWait} د</td><td class="mono">${p.totalWait} د</td><td>${diff(b.totalWait,p.totalWait)}</td></tr>
+    <tr><td>متوسط الانتظار للمريض</td><td class="mono">${Math.round(b.avgWait)} د</td><td class="mono">${Math.round(p.avgWait)} د</td><td>${diff(b.avgWait,p.avgWait)}</td></tr>
+    <tr><td>أطول انتظار</td><td class="mono">${b.maxWait} د</td><td class="mono">${p.maxWait} د</td><td>${diff(b.maxWait,p.maxWait)}</td></tr>
+    <tr><td>انتظار الحالات المستعجلة</td><td class="mono">${Math.round(b.urgentAvg)} د</td><td class="mono">${Math.round(p.urgentAvg)} د</td><td>${diff(b.urgentAvg,p.urgentAvg)}</td></tr>
+    <tr><td>وقت الطبيب الضايع</td><td class="mono">${b.idle} د</td><td class="mono">${p.idle} د</td><td>${diff(b.idle,p.idle)}</td></tr>
+    <tr><td>نهاية اليوم</td><td class="mono">${toHHMM(b.finish)}</td><td class="mono">${toHHMM(p.finish)}</td><td>${diff(b.finish,p.finish)}</td></tr>
+    <tr><td>قيمة دالة الهدف</td><td class="mono">${Math.round(b.cost)}</td><td class="mono">${Math.round(p.cost)}</td><td>${diff(b.cost,p.cost)}</td></tr>
+    </tbody></table></div>
+  <h3>انتظار كل مريض قبل وبعد</h3>
+  <div class="tblwrap"><table><thead><tr><th>المريض</th><th>قبل: يبدأ</th><th>قبل: انتظار</th><th>بعد: يبدأ</th><th>بعد: انتظار</th><th>الفرق</th></tr></thead><tbody>
+  ${R.plan.rows.map(pr=>{const j=C.jobs[pr.i];const br=R.baseline.rows.find(x=>x.i===pr.i);
+    return `<tr><td>${j.name}</td><td class="mono">${toHHMM(br.start)}</td><td class="mono">${br.wait} د</td>
+    <td class="mono">${toHHMM(pr.start)}</td><td class="mono">${pr.wait} د</td>
+    <td>${pr.wait<br.wait?`<span class="up">أقل بـ ${br.wait-pr.wait}</span>`:(pr.wait>br.wait?`<span class="down">أكتر بـ ${pr.wait-br.wait}</span>`:`<span class="small">زي ما هو</span>`)}</td></tr>`;}).join("")}
+  </tbody></table></div>
+  <div class="note ok">الترتيب بيوزع الانتظار لمصلحة الحالات المستعجلة والمجموع كله. مريض واحد ممكن يستنى أكتر مقابل إن المجموع يقل، وده اللي دالة الهدف بتختاره.</div>`;
+}
+function renderAll(){renderHome();renderPlan();renderCmp();}
+$("#goHome").onclick=compute;$("#goPlan").onclick=compute;$("#goCmp").onclick=compute;
+["sStart","sEnd","sB1","sB2","sSplit","sLimit","sEnforce"].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener("change",()=>{if(LAST)compute();});});
+renderRows();compute();
 </script>
 </body>
 </html>
