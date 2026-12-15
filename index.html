@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ميعادي · جدولة مواعيد عيادة الأسنان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#0c3f42; --teal:#0f6b6b; --teal2:#128a86; --mint:#e6f2f1; --cream:#f6f7f4;
+  --ink:#12232b; --muted:#5b7078; --line:#dfe7e6; --card:#ffffff;
+  --warn:#b45309; --bad:#b91c1c; --good:#0f7a4f; --gold:#c8a24a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;
+  background:var(--cream); color:var(--ink); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 60px}
+header.top{
+  background:linear-gradient(135deg,#0c3f42 0%,#0f6b6b 60%,#128a86 100%);
+  color:#fff;padding:26px 0 22px;border-bottom:4px solid var(--gold);
+}
+header.top .wrap{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:26px
+}
+h1{font-size:25px;margin:0;font-weight:800;letter-spacing:.2px}
+.sub{font-size:13.5px;opacity:.85;margin:2px 0 0}
+.daytag{
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500
+}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .wrap{display:flex;gap:6px;padding:0 18px;flex-wrap:wrap}
+.tab{
+  appearance:none;border:0;background:none;font-family:inherit;font-size:14.5px;font-weight:700;
+  color:var(--muted);padding:14px 16px 12px;cursor:pointer;border-bottom:3px solid transparent
+}
+.tab:hover{color:var(--teal)}
+.tab.on{color:var(--teal);border-bottom-color:var(--gold)}
+section.panel{display:none;padding-top:22px}
+section.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;
+  box-shadow:0 1px 2px rgba(12,63,66,.04)}
+.card h2{font-size:17px;margin:0 0 4px;font-weight:800;color:var(--deep)}
+.card h3{font-size:15px;margin:16px 0 6px;font-weight:800;color:var(--deep)}
+.card p.hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;flex:1 1 160px;min-width:140px}
+.field label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.field input,.field select{
+  font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);
+  border-radius:10px;background:#fbfdfd;color:var(--ink);width:100%
+}
+.field input:focus,.field select:focus{outline:2px solid rgba(18,138,134,.25);border-color:var(--teal2)}
+.tm{text-align:center;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.unit{font-size:11.5px;color:var(--muted);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:700;background:#f9fbfb}
+tbody tr:hover{background:#f7fbfa}
+td input,td select{font-family:inherit;font-size:13px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.tblwrap{overflow-x:auto}
+button.primary{
+  font-family:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f6b6b,#128a86);
+  border:0;border-radius:12px;padding:14px 30px;cursor:pointer;box-shadow:0 4px 14px rgba(15,107,107,.25)
+}
+button.primary:hover{filter:brightness(1.06)}
+button.ghost{
+  font-family:inherit;font-size:13px;font-weight:700;color:var(--teal);background:#fff;
+  border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer
+}
+button.ghost:hover{border-color:var(--teal2);background:var(--mint)}
+button.del{border:0;background:none;color:var(--bad);cursor:pointer;font-size:16px;padding:2px 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 4px}
+.kpi{background:#fbfdfd;border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:22px;font-weight:800;color:var(--deep);margin-top:2px}
+.kpi .d{font-size:12px;font-weight:700;margin-top:2px}
+.up{color:var(--good)} .down{color:var(--bad)}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid}
+.b-urgent{color:#7f1d1d;background:#fdecec;border-color:#f5c2c2}
+.b-mid{color:#7c4a03;background:#fdf4e3;border-color:#f2ddb4}
+.b-norm{color:#33565c;background:#eef5f5;border-color:#d8e6e6}
+.note{font-size:13px;border-radius:12px;padding:11px 14px;margin:12px 0 0;border:1px solid}
+.note.ok{background:#eefaf3;border-color:#c6e9d7;color:#0c5c3d}
+.note.warn{background:#fff8ec;border-color:#f2ddb4;color:#7c4a03}
+.note.bad{background:#fdf0f0;border-color:#f3c9c9;color:#7f1d1d}
+.bar{height:9px;border-radius:99px;background:#e8eeed;overflow:hidden;margin-top:5px}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#128a86,#0f6b6b)}
+.small{font-size:12.5px;color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
+@media(max-width:640px){h1{font-size:20px}.tab{font-size:13px;padding:12px 10px 10px}.wrap{padding:0 12px 50px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.6 0-3.6 1-5 1S4.4 3.3 3.6 4.6C2.4 6.4 2.7 9.3 3.4 12c.6 2.3 1 4.3 1.4 6.2.3 1.4.8 2.8 2 2.8 1.3 0 1.4-1.6 1.7-3.4.3-1.7.6-3.1 2.5-3.1s2.2 1.4 2.5 3.1c.3 1.8.4 3.4 1.7 3.4 1.2 0 1.7-1.4 2-2.8.4-1.9.8-3.9 1.4-6.2.7-2.7 1-5.6-.2-7.4C19.6 3.3 18.6 4 17 4s-2.4-1-5-1z"/></svg></div>
+      <div>
+        <h1>ميعادي · جدولة مواعيد العيادة</h1>
+        <p class="sub">عيادة أسنان · ترتيب مواعيد اليوم بأقل انتظار وأقل وقت ضايع للطبيب</p>
+      </div>
+    </div>
+    <div class="daytag" id="dayTag">يوم عمل واحد · كرسي علاج واحد</div>
+  </div>
+</header>
+<nav class="tabs">
+  <div class="wrap">
+    <button class="tab on" data-p="p1">المواعيد</button>
+    <button class="tab" data-p="p2">إعدادات اليوم</button>
+    <button class="tab" data-p="p3">الخطة</button>
+    <button class="tab" data-p="p4">المنهج العلمي</button>
+  </div>
+</nav>
+<section class="panel on" id="p1">
+  <div class="card">
+    <h2>مواعيد اليوم</h2>
+    <p class="hint">كل سطر مريض واحد: نوع الزيارة بيحدد المدة الافتراضية، والإلحاح بيحدد أولويته، و«ميعاد الوصول» هو الميعاد اللي العيادة بلّغته للمريض. لو المريض بيقدر ييجي الصبح بس أو بعد الظهر بس اختار النافذة.</p>
+    <div class="tblwrap">
+      <table id="ptbl">
+        <thead>
+          <tr>
+            <th style="min-width:150px">اسم المريض</th>
+            <th style="min-width:120px">نوع الزيارة</th>
+            <th style="min-width:80px">المدة <span class="unit">(دقيقة)</span></th>
+            <th style="min-width:95px">الإلحاح</th>
+            <th style="min-width:110px">يقدر ييجي</th>
+            <th style="min-width:95px">ميعاد الوصول</th>
+            <th style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:14px;align-items:center;justify-content:space-between">
+      <button class="ghost" id="addRow">+ ضيف مريض</button>
+      <span class="small" id="sumLine"></span>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p2">
+  <div class="card">
+    <h2>إعدادات اليوم</h2>
+    <p class="hint">مواعيد العمل والاستراحة. المدد بالدقايق من بداية اليوم.</p>
+    <div class="row">
+      <div class="field"><label>بداية العمل</label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sStart" value="09:00"></div>
+      <div class="field"><label>نهاية العمل</label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sEnd" value="17:00"></div>
+      <div class="field"><label>بداية الاستراحة</label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sB1" value="13:00"></div>
+      <div class="field"><label>نهاية الاستراحة</label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sB2" value="13:30"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>نص اليوم <span class="unit">(آخر ميعاد للصباح / أول ميعاد للبعد الظهر)</span></label><input type="text" inputmode="numeric" dir="ltr" class="tm" id="sSplit" value="12:00"></div>
+      <div class="field"><label>أقصى انتظار مقبول للحالة العاجلة <span class="unit">(دقيقة)</span></label><input type="number" id="sLimit" value="45" min="0" max="240" step="5"></div>
+      <div class="field"><label>الالتزام بالحد ده كقيد صارم؟</label>
+        <select id="sEnforce"><option value="0">لا · الوزن بس (أنصح بده)</option><option value="1">أيوه · قيد صارم</option></select>
+      </div>
+    </div>
+    <div class="note ok">الكرسي واحد والطبيب واحد، فمريض واحد بس بيتعالج في نفس اللحظة. لو العيادة عندها كرسيين، اقسم قايمة المواعيد على يومين أو استخدم الأداة لكل كرسي لوحده.</div>
+  </div>
+</section>
+
+<section class="panel" id="p3">
+  <div class="card">
+    <h2>خطة اليوم</h2>
+    <p class="hint">دوس الزرار والأداة بتحسب ترتيب المواعيد اللي بيقلل مجموع انتظار المرضى (بأوزان الإلحاح) + الوقت الضايع للطبيب، وبتديك ميعاد جديد لكل مريض.</p>
+    <div class="row" style="align-items:center;gap:14px">
+      <button class="primary" id="goBtn">احسب خطة اليوم</button>
+      <span class="small" id="goHint">بيانات افتراضية جاهزة · تقدر تعدّلها من تاب المواعيد.</span>
+    </div>
+    <div id="out"></div>
+  </div>
+</section>
+
+<section class="panel" id="p4">
+  <div class="card">
+    <h2>المنهج العلمي ورا الأداة</h2>
+    <p class="hint">المشكلة، والمتغيرات، ودالة الهدف، والقيود، وطريقة الحل · بشكل صريح.</p>
+    <h3>1) المشكلة</h3>
+    <p>عيادة أسنان بكرسي علاج واحد وطبيب واحد ويوم عمل واحد. المواعيد بتيجي بأطوال مختلفة (فحص ١٥ دقيقة، حشو ٤٥، علاج عصب ٦٠)، وبدرجات إلحاح مختلفة، وبعض المرضى مايقدروش ييجوا غير الصبح أو بعد الظهر. الطريقة الحالية إن الاستقبال بيحجز المواعيد بالترتيب اللي الناس بتتصل بيه، فمريض طويل بيأخر اللي بعده، ومريض قصير بيسيب فراغ، والحالة العاجلة بتقع في آخر اليوم.</p>
+    <h3>2) المتغيرات والقرار</h3>
+    <p>عندنا مجموعة مواعيد <b>N</b>. القرار هو <b>ترتيب</b> المواعيد على الكرسي: متغير ثنائي <b>x<sub>ij</sub> = 1</b> لو المريض i بيتعالج قبل المريض j مباشرة. ومن الترتيب بنحسب لكل مريض وقت بداية <b>S<sub>i</sub></b> ووقت نهاية <b>C<sub>i</sub> = S<sub>i</sub> + p<sub>i</sub></b>.</p>
+    <h3>3) دالة الهدف</h3>
+    <p>بنقلل: <b>مجموع (وزن الإلحاح × وقت الانتظار)</b> + <b>الوقت الضايع للطبيب</b>.</p>
+    <p class="small">الانتظار للمريض i = S<sub>i</sub> − r<sub>i</sub> (وقت بدايته ناقص الميعاد اللي اتبلغ بيه)، والوقت الضايع = الفرق بين نهاية مريض وبداية اللي بعده لما الطبيب يقف مستني. الأوزان: عادي = ١، مهم = ٣، عاجل = ١٠ · يعني دقيقة انتظار للحالة العاجلة بتتقل عشر مرات دقيقة لمريض عادي.</p>
+    <h3>4) القيود</h3>
+    <p>كل مريض بيتعالج مرة واحدة · مريض واحد في نفس اللحظة · مفيش بداية قبل ميعاد وصول المريض · مفيش بداية قبل بداية اليوم ولا نهاية بعد نهاية اليوم · الاستراحة محجوزة للطبيب · المريض اللي بيقدر ييجي الصبح بس لازم يخلص قبل نص اليوم، واللي بعد الظهر بس مايبدأش قبله · (اختياري) الحالة العاجلة لازم تبدأ خلال الحد المسموح.</p>
+    <h3>5) طريقة الحل</h3>
+    <p>المشكلة دي من نوع <b>single-machine scheduling</b> بمواعيد وصول وأوزان ونوافذ زمنية، وهي <b>NP-hard</b> في الحالة العامة. الحل عندنا على تلات مراحل:</p>
+    <p><b>أ) قواعد إرسال مبدئية:</b> بنجرّب ٧ ترتيبات جاهزة · الترتيب الحالي (FCFS)، الأقصر مدة الأول (SPT)، نسبة المدة للوزن (WSPT)، أقرب ميعاد التزام (EDD)، الإلحاح الأول، الصبح الأول، وبعد الظهر الأول · وبناخد أحسن واحد فيهم.</p>
+    <p><b>ب) بحث محلي:</b> من أحسن ترتيب بنجرّب كل تبديل بين مريضين وكل نقل لمريض لمكان تاني، وبنقبل أي تغيير بيقلل التكلفة، ونكرر لحد ما مفيش تحسين. ده بيدي حل قريب من الأمثل بسرعة.</p>
+    <p><b>ج) حل دقيق:</b> لو عدد المواعيد ١٢ أو أقل، بنحل المشكلة بالكامل بـ<b>البرمجة الديناميكية على المجموعات (DP over subsets)</b>: الحالة = مجموعة المواعيد اللي اتشغلت + وقت نهاية آخر واحد، وبنشيل الحالات المهيمَن عليها (اللي بتخلص بعد غيرها وبتكلفة أكبر). ده بيدي <b>الحل الأمثل مضمون</b>، والأداة بتقولك إن الرقم أمثل مش تقديري. لو المواعيد أكتر من ١٢، الأداة بتستخدم مرحلة (ب) بس وبتقولك إن الحل قريب من الأمثل.</p>
+    <p><b>د) خطوة عدالة:</b> بعد الحل بنعمل تمريرة تبديلات إضافية من غير ما التكلفة تزيد، عشان نوزّع الانتظار بالعدل ونقلل أطول انتظار لمريض واحد. يعني الحل بيفضل أمثل في الهدف، وبقى أعدل في التوزيع.</p>
+    <h3>6) اللي الأداة بتقوله بصراحة</h3>
+    <p>الترتيب لوحده مش سحر: لو اليوم محجوز أكتر من طاقته، مفيش ترتيب بيمنع الانتظار. الأداة بتطلعلك «الميعاد الجديد» لكل مريض، ولو العيادة بلّغت الناس بالمواعيد الجديدة دي، الانتظار الفعلي في الاستقبال يبقى صفر تقريبًا لأن كل مريض بييجي في ميعاده. ولو مريض مستحيل يتشاف في يومه، الأداة بتحذرك بصراحة إن اليوم محتاج تأجيل أو تمديد.</p>
+  </div>
+</section>
+<footer class="foot">أداة جدولة مواعيد · يوم عمل واحد · كرسي واحد</footer>
+<script>
+/* ===================== محرك الجدولة ===================== */
+/* محرك جدولة مواعيد عيادة أسنان — ترتيب المواعيد على كرسي واحد */
+(function (root) {
+  "use strict";
+
+  function cfgOf(c) {
+    return {
+      start: c.start, end: c.end, split: c.split,
+      bStart: c.breakStart, bEnd: c.breakEnd,
+      limit: c.urgentLimit, jobs: c.jobs
+    };
+  }
+
+  function pushStart(C, j, T) {
+    var s = Math.max(T, j.r);
+    if (j.win === "pm" && s < C.split) s = C.split;
+    if (C.bEnd > C.bStart && s < C.bEnd && s + j.p > C.bStart) s = C.bEnd;
+    if (j.win === "am" && s + j.p > C.split) return -1;
+    if (s + j.p > C.end) return -1;
+    if (j.due != null && s > j.due) return -1;
+    return s;
+  }
+
+  function idleIn(C, from, to) {
+    if (to <= from) return 0;
+    var ov = Math.max(0, Math.min(to, C.bEnd) - Math.max(from, C.bStart));
+    return (to - from) - ov;
+  }
+
+  function evaluate(C, order, lenient) {
+    var T = C.start, cost = 0, idle = 0, rows = [], late = 0, badWin = 0;
+    for (var k = 0; k < order.length; k++) {
+      var j = C.jobs[order[k]];
+      var s;
+      if (lenient) {
+        s = Math.max(T, j.r);
+        if (j.win === "pm" && s < C.split) s = C.split;
+        if (j.win === "am" && s + j.p > C.split) { badWin++; }
+        if (C.bEnd > C.bStart && s < C.bEnd && s + j.p > C.bStart) s = C.bEnd;
+        if (j.due != null && s > j.due) late++;
+      } else {
+        s = pushStart(C, j, T);
+        if (s < 0) return null;
+      }
+      var idl = idleIn(C, T, s);
+      var wait = s - j.r;
+      cost += j.w * wait + idl;
+      idle += idl;
+      rows.push({ i: order[k], start: s, wait: wait, idle: idl, end: s + j.p });
+      T = s + j.p;
+    }
+    return { cost: cost, rows: rows, idle: idle, finish: T, late: late, badWin: badWin };
+  }
+
+  function metrics(C, res) {
+    var n = res.rows.length, tw = 0, mx = 0, u = 0, uw = 0, uworst = 0, onTime = 0;
+    for (var k = 0; k < res.rows.length; k++) {
+      var r = res.rows[k], j = C.jobs[r.i];
+      tw += r.wait;
+      if (r.wait > mx) mx = r.wait;
+      if (j.w >= 3) { u++; uw += r.wait; if (r.wait > uworst) uworst = r.wait; if (j.due == null || r.start <= j.due) onTime++; }
+    }
+    return {
+      totalWait: tw, avgWait: n ? tw / n : 0, maxWait: mx,
+      idle: res.idle, finish: res.finish, span: res.finish - C.start,
+      urgent: u, urgentWait: uw, urgentAvg: u ? uw / u : 0, urgentWorst: uworst, urgentOnTime: onTime,
+      late: res.late || 0, badWin: res.badWin || 0, cost: res.cost
+    };
+  }
+
+  function heuristics(C) {
+    var n = C.jobs.length, idx = [], i;
+    for (i = 0; i < n; i++) idx.push(i);
+    function by(f) { return idx.slice().sort(function (a, b) { return f(C.jobs[a]) - f(C.jobs[b]) || a - b; }); }
+    return [
+      by(function (j) { return j.r; }),
+      by(function (j) { return j.p; }),
+      by(function (j) { return j.p / j.w; }),
+      by(function (j) { return (j.due == null ? 1e6 : j.due); }),
+      by(function (j) { return -j.w * 1e4 + j.r; }),
+      by(function (j) { return (j.win === "am" ? 0 : 1e4) + j.r; }),
+      by(function (j) { return (j.win === "pm" ? 0 : 1e4) + j.r; })
+    ];
+  }
+
+  function improve(C, start) {
+    var cur = evaluate(C, start, false), order = start.slice(), moves = 0, n = order.length;
+    if (!cur) return { order: order, cost: Infinity, moves: 0 };
+    var improved = true;
+    while (improved && moves < 4000) {
+      improved = false;
+      for (var i = 0; i < n && !improved; i++) {
+        for (var k = i + 1; k < n && !improved; k++) {
+          var sw = order.slice(); sw[i] = order[k]; sw[k] = order[i];
+          var r = evaluate(C, sw, false);
+          if (r && r.cost < cur.cost - 1e-9) { order = sw; cur = r; moves++; improved = true; }
+        }
+      }
+      for (var a = 0; a < n && !improved; a++) {
+        for (var b = 0; b < n && !improved; b++) {
+          if (a === b) continue;
+          var ins = order.slice(); var v = ins.splice(a, 1)[0]; ins.splice(b, 0, v);
+          var r2 = evaluate(C, ins, false);
+          if (r2 && r2.cost < cur.cost - 1e-9) { order = ins; cur = r2; moves++; improved = true; }
+        }
+      }
+    }
+    return { order: order, cost: cur.cost, res: cur, moves: moves };
+  }
+
+  function exact(C, maxN) {
+    var n = C.jobs.length;
+    if (n > maxN) return null;
+    var size = 1 << n, fr = new Array(size), back = new Array(size), mask, j, k;
+    fr[0] = [{ T: C.start, c: 0 }];
+    back[0] = [{ pm: -1, pi: -1, j: -1 }];
+    for (mask = 1; mask < size; mask++) {
+      var cand = [];
+      for (j = 0; j < n; j++) {
+        if (!(mask & (1 << j))) continue;
+        var pm = mask ^ (1 << j), pf = fr[pm];
+        if (!pf) continue;
+        var job = C.jobs[j];
+        for (var pi = 0; pi < pf.length; pi++) {
+          var s = pushStart(C, job, pf[pi].T);
+          if (s < 0) continue;
+          cand.push({ T: s + job.p, c: pf[pi].c + job.w * (s - job.r) + idleIn(C, pf[pi].T, s), pm: pm, pi: pi, j: j });
+        }
+      }
+      if (!cand.length) { fr[mask] = null; continue; }
+      cand.sort(function (x, y) { return x.T - y.T || x.c - y.c; });
+      var keep = [], bk = [], best = Infinity;
+      for (k = 0; k < cand.length; k++) {
+        if (cand[k].c < best) { keep.push({ T: cand[k].T, c: cand[k].c }); bk.push({ pm: cand[k].pm, pi: cand[k].pi, j: cand[k].j }); best = cand[k].c; }
+      }
+      fr[mask] = keep; back[mask] = bk;
+    }
+    var full = size - 1;
+    if (!fr[full]) return null;
+    var bi = 0;
+    for (k = 1; k < fr[full].length; k++) if (fr[full][k].c < fr[full][bi].c) bi = k;
+    var order = [], m2 = full, i2 = bi;
+    while (m2) { var b = back[m2][i2]; order.push(b.j); m2 = b.pm; i2 = b.pi; }
+    order.reverse();
+    return { res: evaluate(C, order, false), order: order, states: size };
+  }
+
+
+  function maxWaitOf(res) {
+    var m = 0;
+    for (var k = 0; k < res.rows.length; k++) if (res.rows[k].wait > m) m = res.rows[k].wait;
+    return m;
+  }
+
+  function smooth(C, order, cost) {
+    var cur = evaluate(C, order, false), best = order.slice();
+    if (!cur) return { order: order, res: cur };
+    var improved = true, guard = 0;
+    while (improved && guard++ < 60) {
+      improved = false;
+      for (var i = 0; i < best.length && !improved; i++) {
+        for (var k = i + 1; k < best.length && !improved; k++) {
+          var sw = best.slice(); sw[i] = best[k]; sw[k] = best[i];
+          var r = evaluate(C, sw, false);
+          if (r && r.cost <= cost + 1e-9 && maxWaitOf(r) < maxWaitOf(cur) - 1e-9) {
+            best = sw; cur = r; improved = true;
+          }
+        }
+      }
+    }
+    return { order: best, res: cur };
+  }
+
+  function solve(cfg) {
+    var C = cfgOf(cfg), i;
+    var lists = heuristics(C), fcfs = evaluate(C, lists[0], true);
+    var best = null, ruleName = "", bestOrder = null;
+    var names = ["FCFS", "SPT", "WSPT", "EDD", "URG", "AMFIRST", "PMFIRST"];
+    for (i = 0; i < lists.length; i++) {
+      var r = evaluate(C, lists[i], false);
+      if (r && (!best || r.cost < best.cost)) { best = r; ruleName = names[i]; bestOrder = lists[i].slice(); }
+    }
+    if (!best) {
+      var ex0 = exact(C, 12);
+      if (!ex0) return { feasible: false, baseline: fcfs, baselineM: metrics(C, fcfs) };
+      return { feasible: true, baseline: fcfs, baselineM: metrics(C, fcfs), plan: ex0.res,
+        planM: metrics(C, ex0.res), order: ex0.order, rule: "-", moves: 0,
+        how: "حل دقيق بالبرمجة الديناميكية على المجموعات", optimal: true, exactTried: true, nJobs: C.jobs.length };
+    }
+    var imp = improve(C, bestOrder);
+    var ex = exact(C, 12);
+    var planRes = imp.res, planOrder = imp.order, how = "بحث محلي (تبديل وإدخال) ابتداءً من أقرب قاعدة إرسال";
+    var optimal = false;
+    if (ex && ex.res && ex.res.cost <= imp.cost + 1e-9) {
+      planRes = ex.res; planOrder = ex.order; how = "حل دقيق بالبرمجة الديناميكية على المجموعات"; optimal = true;
+    }
+    var sm = smooth(C, planOrder, planRes.cost);
+    if (sm.res) { planOrder = sm.order; planRes = sm.res; }
+    return {
+      feasible: true, baseline: fcfs, baselineM: metrics(C, fcfs),
+      plan: planRes, planM: metrics(C, planRes), order: planOrder,
+      rule: ruleName, moves: imp.moves, how: how, optimal: optimal,
+      exactTried: !!ex, nJobs: C.jobs.length
+    };
+  }
+
+  var api = { solve: solve, evaluate: evaluate, metrics: metrics, pushStart: pushStart, cfgOf: cfgOf };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.DentistSolver = api;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+<script>
+/* ===================== بيانات وواجهة ===================== */
+const TYPES = [["فحص",15],["تنظيف",30],["حشو",45],["خلع",30],["علاج عصب",60],["علاج جذور",60],["تركيب تاج",45]];
+const LEVELS = [["عادي",1],["مهم",3],["عاجل",10]];
+const WINS = [["أي وقت","any"],["الصبح بس","am"],["بعد الظهر بس","pm"]];
+
+let patients = [
+  {n:"محمود السيد",     t:"علاج عصب",  p:60, w:3,  win:"any", at:"09:00"},
+  {n:"مريم حسن",        t:"حشو",       p:45, w:3,  win:"am",  at:"09:30"},
+  {n:"كريم مصطفى",      t:"خلع",       p:30, w:10, win:"any", at:"10:00"},
+  {n:"سلمى عبد الرحمن", t:"فحص",       p:15, w:1,  win:"any", at:"10:30"},
+  {n:"هالة فتحي",       t:"تنظيف",     p:30, w:1,  win:"any", at:"11:00"},
+  {n:"أحمد جمال",       t:"فحص",       p:15, w:1,  win:"any", at:"11:30"},
+  {n:"يوسف إبراهيم",    t:"علاج جذور", p:60, w:3,  win:"any", at:"12:00"},
+  {n:"نورهان عادل",     t:"حشو",       p:45, w:1,  win:"pm",  at:"12:30"},
+  {n:"دينا طارق",       t:"تنظيف",     p:30, w:1,  win:"pm",  at:"13:30"},
+  {n:"سارة منير",       t:"فحص",       p:15, w:1,  win:"pm",  at:"14:00"},
+  {n:"هدى مصطفى",       t:"حشو",       p:45, w:1,  win:"pm",  at:"14:30"}
+];
+
+const $ = s => document.querySelector(s);
+const toMin = s => { const a = String(s||"0:0").split(":"); return (+a[0])*60 + (+(a[1]||0)); };
+const toHHMM = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(Math.round(m%60)).padStart(2,"0");
+const lvlName = w => w>=10 ? "عاجل" : (w>=3 ? "مهم" : "عادي");
+const lvlCls  = w => w>=10 ? "b-urgent" : (w>=3 ? "b-mid" : "b-norm");
+
+document.querySelectorAll(".tab").forEach(b=>{
+  b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    document.getElementById(b.dataset.p).classList.add("on");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+function renderRows(){
+  const tb = $("#rows");
+  tb.innerHTML = patients.map((p,i)=>`
+    <tr data-i="${i}">
+      <td><input data-f="n" value="${p.n.replace(/"/g,"&quot;")}" placeholder="اسم المريض"></td>
+      <td><select data-f="t">${TYPES.map(([k,v])=>`<option ${p.t===k?"selected":""}>${k}</option>`).join("")}</select></td>
+      <td><input data-f="p" type="number" min="5" max="180" step="5" value="${p.p}"></td>
+      <td><select data-f="w">${LEVELS.map(([k,v])=>`<option value="${v}" ${p.w===v?"selected":""}>${k}</option>`).join("")}</select></td>
+      <td><select data-f="win">${WINS.map(([k,v])=>`<option value="${v}" ${p.win===v?"selected":""}>${k}</option>`).join("")}</select></td>
+      <td><input data-f="at" type="text" inputmode="numeric" dir="ltr" class="tm" value="${p.at}"></td>
+      <td><button class="del" title="امسح" data-del="${i}">✕</button></td>
+    </tr>`).join("");
+  const tot = patients.reduce((a,p)=>a+(+p.p||0),0);
+  $("#sumLine").textContent = patients.length + " مريض · إجمالي وقت العلاج " + tot + " دقيقة (" + (tot/60).toFixed(1) + " ساعة)";
+}
+
+$("#rows").addEventListener("input", e=>{
+  const tr = e.target.closest("tr"); if(!tr) return;
+  const i = +tr.dataset.i, f = e.target.dataset.f; if(!f) return;
+  if(f==="p") patients[i].p = Math.max(5, Math.min(180, +e.target.value||5));
+  else if(f==="w") patients[i].w = +e.target.value;
+  else if(f==="t"){ patients[i].t = e.target.value;
+    const hit = TYPES.find(x=>x[0]===e.target.value); if(hit) patients[i].p = hit[1];
+    renderRows(); return;
+  }
+  else patients[i][f] = e.target.value;
+  const tot = patients.reduce((a,p)=>a+(+p.p||0),0);
+  $("#sumLine").textContent = patients.length + " مريض · إجمالي وقت العلاج " + tot + " دقيقة (" + (tot/60).toFixed(1) + " ساعة)";
+});
+$("#rows").addEventListener("change", e=>{ if(e.target.dataset.f==="w") renderRows(); });
+$("#rows").addEventListener("click", e=>{
+  const b = e.target.closest("[data-del]"); if(!b) return;
+  patients.splice(+b.dataset.del,1); renderRows();
+});
+$("#addRow").onclick = ()=>{
+  patients.push({n:"مريض جديد", t:"فحص", p:15, w:1, win:"any", at:"15:00"});
+  renderRows();
+};
+renderRows();
+
+function buildCfg(){
+  const raw = [$("#sStart").value,$("#sEnd").value,$("#sB1").value,$("#sB2").value,$("#sSplit").value]
+    .concat(patients.map(p=>p.at));
+  const bad = raw.filter(v=>isNaN(toMin(v)) || !/^\s*\d{1,2}\s*:\s*\d{1,2}\s*$/.test(String(v)));
+  if (bad.length) return {badTime: bad[0]};
+  const enforce = $("#sEnforce").value === "1";
+  const limit = +$("#sLimit").value || 0;
+  return {
+    start: toMin($("#sStart").value), end: toMin($("#sEnd").value),
+    split: toMin($("#sSplit").value),
+    breakStart: toMin($("#sB1").value), breakEnd: toMin($("#sB2").value),
+    urgentLimit: limit, enforceUrgent: enforce,
+    jobs: patients.map((p,i)=>{
+      const r = toMin(p.at);
+      return {id:i, name:p.n, type:p.t, p:+p.p, w:+p.w, win:p.win, r:r,
+              due: (enforce && +p.w>=10) ? r+limit : null};
+    })
+  };
+}
+
+const diff = (a,b,goodDown=true) => {
+  const d = b - a;
+  if (Math.abs(d) < 0.5) return `<span class="small">زي ما هو</span>`;
+  const cls = (d<0)===goodDown ? "up" : "down";
+  const word = d<0 ? "أقل بـ" : "أكتر بـ";
+  return `<span class="${cls}">${word} ${Math.abs(Math.round(d))}</span>`;
+};
+
+function card(k, before, after, unit, goodDown){
+  return `<div class="kpi"><div class="k">${k}</div>
+    <div class="v mono">${after} <span class="small">${unit||""}</span></div>
+    <div class="d">قبل: ${before} ${unit||""} · ${diff(before,after,goodDown)}</div></div>`;
+}
+function timeCard(k, beforeMin, afterMin, endMin){
+  const d = afterMin - beforeMin, cls = d<=0 ? "up" : "down";
+  const txt = Math.abs(d)<1 ? "زي ما هو" : `<span class="${cls}">${d<0?"أقل بـ":"أكتر بـ"} ${Math.abs(Math.round(d))} دقيقة</span>`;
+  return `<div class="kpi"><div class="k">${k}</div>
+    <div class="v mono">${toHHMM(afterMin)}</div>
+    <div class="d">قبل: ${toHHMM(beforeMin)} · ${txt}</div></div>`;
+}
+
+function renderOut(){
+  const C = buildCfg(), out = $("#out");
+  if (C.badTime !== undefined){
+    out.innerHTML = `<div class="note bad">الوقت «${C.badTime}» مش مكتوب صح. اكتب الوقت بصيغة ٢٤ ساعة زي <b dir="ltr">09:30</b> أو <b dir="ltr">14:00</b>.</div>`;
+    return;
+  }
+  if (C.jobs.length === 0){ out.innerHTML = `<div class="note warn">ضيف مريض واحد على الأقل الأول.</div>`; return; }
+  if (C.end <= C.start){ out.innerHTML = `<div class="note bad">نهاية اليوم لازم تكون بعد بدايته.</div>`; return; }
+
+  const R = DentistSolver.solve(C);
+  if (!R.feasible){
+    out.innerHTML = `<div class="note bad"><b>مفيش خطة ممكنة.</b> مجموع مدد العلاج والمواعيد مايسمحش إن كل المرضى يتشافوا في حدود يوم العمل (${toHHMM(C.start)}–${toHHMM(C.end)}) مع نوافذ الصبح/بعد الظهر والاستراحة. جرّب: قلل عدد المواعيد، أو مدّد نهاية اليوم، أو شيل قيد النافذة من مريض.</div>`;
+    return;
+  }
+  const b = R.baselineM, p = R.planM;
+  const rows = R.plan.rows, brows = R.baseline.rows;
+
+  let html = `<div class="kpis">
+    ${card("إجمالي انتظار المرضى", b.totalWait, p.totalWait, "دقيقة", true)}
+    ${card("متوسط الانتظار", Math.round(b.avgWait), Math.round(p.avgWait), "دقيقة", true)}
+    ${card("أطول انتظار لمريض", b.maxWait, p.maxWait, "دقيقة", true)}
+    ${card("وقت الطبيب الضايع", b.idle, p.idle, "دقيقة", true)}
+    ${timeCard("نهاية اليوم", b.finish, p.finish, C.end)}
+  </div>`;
+
+  html += `<h3>مقارنة بالطريقة الحالية (الترتيب بالوصول)</h3>
+  <div class="tblwrap"><table>
+    <thead><tr><th>المقياس</th><th>الطريقة الحالية</th><th>الخطة</th><th>الفرق</th></tr></thead>
+    <tbody>
+      <tr><td>إجمالي انتظار المرضى</td><td class="mono">${b.totalWait} د</td><td class="mono">${p.totalWait} د</td><td>${diff(b.totalWait,p.totalWait)}</td></tr>
+      <tr><td>متوسط الانتظار للمريض</td><td class="mono">${Math.round(b.avgWait)} د</td><td class="mono">${Math.round(p.avgWait)} د</td><td>${diff(b.avgWait,p.avgWait)}</td></tr>
+      <tr><td>أطول انتظار</td><td class="mono">${b.maxWait} د</td><td class="mono">${p.maxWait} د</td><td>${diff(b.maxWait,p.maxWait)}</td></tr>
+      <tr><td>متوسط انتظار الحالات المستعجلة (مهم + عاجل)</td><td class="mono">${Math.round(b.urgentAvg)} د</td><td class="mono">${Math.round(p.urgentAvg)} د</td><td>${diff(b.urgentAvg,p.urgentAvg)}</td></tr>
+      <tr><td>وقت الطبيب الضايع</td><td class="mono">${b.idle} د</td><td class="mono">${p.idle} د</td><td>${diff(b.idle,p.idle)}</td></tr>
+      <tr><td>نهاية اليوم</td><td class="mono">${toHHMM(b.finish)}</td><td class="mono">${toHHMM(p.finish)}</td><td>${diff(b.finish,p.finish)}</td></tr>
+    </tbody></table></div>`;
+
+  html += `<h3>جدول اليوم المقترح</h3>
+  <div class="tblwrap"><table>
+    <thead><tr><th>#</th><th>المريض</th><th>الزيارة</th><th>المدة</th><th>الإلحاح</th><th>الميعاد الحالي</th><th>الميعاد الجديد</th><th>يخلص</th><th>الانتظار لو جه في القديم</th></tr></thead>
+    <tbody>${rows.map((r,k)=>{
+      const j = C.jobs[r.i];
+      return `<tr>
+        <td class="mono">${k+1}</td>
+        <td>${j.name}</td>
+        <td>${j.type}</td>
+        <td class="mono">${j.p} د</td>
+        <td><span class="badge ${lvlCls(j.w)}">${lvlName(j.w)}</span></td>
+        <td class="mono">${toHHMM(j.r)}</td>
+        <td class="mono" style="color:var(--teal);font-weight:800">${toHHMM(r.start)}</td>
+        <td class="mono">${toHHMM(r.end)}</td>
+        <td class="mono">${r.wait>0?r.wait+" د":"·"}</td>
+      </tr>`;
+    }).join("")}</tbody></table></div>`;
+
+  const urgentRows = rows.filter(r=>C.jobs[r.i].w>=3);
+  const uTxt = urgentRows.length ? urgentRows.map(r=>`${C.jobs[r.i].name} (${lvlName(C.jobs[r.i].w)}) يبدأ ${toHHMM(r.start)}`).join(" · ") : "مفيش حالات مستعجلة النهارده";
+
+  html += `<div class="note ok"><b>الحالات المستعجلة:</b> ${uTxt}.</div>`;
+
+  if (p.idle > 0)
+    html += `<div class="note warn"><b>فيه ${p.idle} دقيقة وقت ضايع للطبيب</b> لأن مفيش مريض جاهز في اللحظة دي. لو قدرت تجيب مريض من اللي بعد الظهر بدري، الوقت ده بيتحول لعلاج.</div>`;
+
+  const slack = C.end - p.finish;
+  html += `<div class="note ok"><b>اليوم بيخلص ${toHHMM(p.finish)}</b> · باقي ${slack} دقيقة قبل نهاية العمل (${toHHMM(C.end)}). ${slack>=30?"تقدر تستقبل مريض إضافي في الوقت ده.":"اليوم شبه مليان."}</div>`;
+
+  const method = R.optimal
+    ? `الطريقة: ${R.how} · <b>الحل أمثل ومضمون</b> (اتأكد من ${R.nJobs} موعد بـ DP على المجموعات).`
+    : `الطريقة: ${R.how} + خطوة العدالة (${R.moves} تحسين) · الحل <b>قريب من الأمثل</b> لأن عدد المواعيد أكبر من ١٢، فالحل الدقيق مش بيشتغل.`;
+  html += `<p class="small" style="margin-top:14px">${method} لو العيادة بلّغت كل مريض بميعاده الجديد، الانتظار الفعلي في الاستقبال يبقى صفر لأن كل مريض بييجي في ميعاده.</p>`;
+
+  out.innerHTML = html;
+}
+$("#goBtn").onclick = renderOut;
+</script>
+</body>
+</html>
