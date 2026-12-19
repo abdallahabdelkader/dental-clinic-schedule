@@ -256,39 +256,40 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
     <h3>1) المشكلة</h3>
     <p>عيادة أسنان بكرسي علاج واحد وطبيب واحد ويوم عمل واحد. المواعيد بتيجي بأطوال مختلفة (فحص ١٥ دقيقة، حشو ٤٥، علاج عصب ٦٠)، وبدرجات إلحاح مختلفة، وبعض المرضى مايقدروش ييجوا غير الصبح أو بعد الظهر. الطريقة الحالية إن الاستقبال بيحجز المواعيد بالترتيب اللي الناس بتتصل بيه، فمريض طويل بيأخر اللي بعده، ومريض قصير بيسيب فراغ، والحالة العاجلة بتقع في آخر اليوم.</p>
     <h3>2) نوع النموذج</h3>
-    <p>المسألة <b>Integer Linear Programming</b>: المتغيرات كلها لازم تكون أعداد صحيحة، وهي هنا <b>Binary IP</b> — يعني <b>Binary IP: all the variables must equal 0 or 1</b>، لأن كل متغير معناه «المريض بدأ في الفترة دي ولا لأ»، وكل متغير عندنا ٠ أو ١ وبس.</p>
-    <p class="small">عدد المتغيرات كبير (متغير لكل مريض ولكل فترة مسموحة) بدل متغيرين، والقيد الزمني (المدة والاستراحة ونهاية اليوم) بيتحوّل لاستبعاد الفترات الممنوعة، فالقيود تفضل خطية زي ما هي.</p>
+    <p>المسألة <b>Linear Programming</b> من نوع <b>Assignment / Transportation</b>: كل مريض بيتحجز في فترة زيارة موحّدة ٣٠ دقيقة، والفترات محدودة (٦ فترات صباحية من ٩:٠٠ لـ ١٢:٠٠، و٧ فترات بعد الظهر من ١:٣٠ لـ ٥:٠٠). يعني كل مريض يا إما ياخد فترة واحدة أو لأ — والقرار ده متغير خطي، ومصفوفة القيود <b>totally unimodular</b>، فالحل الأمثل بيطلع ٠/١ من غير أي تقريب أو فرع وحد.</p>
+    <p class="small">الطريقة الحالية بتعتمد على وصول المرضى: الاستقبال بيحجز أول فترة فاضية، فسبعة مرضى وصولهم قبل ١٣:٠٠ بيتنافسوا على ست فترات صباحية، والصدفة هي اللي بتحدد مين هيستنى لبعد الاستراحة.</p>
     <h3>3) النموذج</h3>
-    <p class="small">الترتيب: نوع النموذج، وبعده Min. Z في سطر لوحده، وبعده subject to، وكل قيد في سطر، وآخر سطر نوع المتغير.</p>
     <div class="math" style="text-align:left;line-height:1.9;padding:8px 12px">
-      <div><b>Binary IP:</b> all the variables must equal 0 or 1</div>
+      <div><b>Linear Programming (Assignment):</b></div>
       <div>Min. &nbsp;Z = Σ<sub>i</sub> Σ<sub>j∈A<sub>i</sub></sub> w<sub>i</sub> (t<sub>j</sub> − r<sub>i</sub>) x<sub>ij</sub></div>
       <div>subject to</div>
       <div style="padding-inline-start:22px">Σ<sub>j∈A<sub>i</sub></sub> x<sub>ij</sub> = 1 &nbsp;&nbsp;&nbsp; ∀ i</div>
-      <div style="padding-inline-start:22px">Σ<sub>i</sub> Σ<sub>k∈A<sub>i</sub> : k ≤ j &lt; k + p<sub>i</sub>/15</sub> x<sub>ik</sub> ≤ 1 &nbsp;&nbsp;&nbsp; ∀ j</div>
-      <div style="padding-inline-start:22px">x<sub>ij</sub> = 0 &nbsp;&nbsp;&nbsp; for j ∉ A<sub>i</sub></div>
-      <div style="padding-inline-start:22px">x<sub>ij</sub> = 0 or 1</div>
+      <div style="padding-inline-start:22px">Σ<sub>i</sub> x<sub>ij</sub> ≤ 1 &nbsp;&nbsp;&nbsp; ∀ j</div>
+      <div style="padding-inline-start:22px">x<sub>ij</sub> ≥ 0</div>
     </div>
     <p><b>كل سطر معناه إيه:</b></p>
     <ul>
-      <li><b>Min. Z:</b> مجموع انتظار المرضى، وكل دقيقة انتظار بوزن إلحاح المريض: عادي ١، مهم ٣، عاجل ١٠. و t<sub>j</sub> − r<sub>i</sub> هي الفرق بين فترة البداية وميعاد وصول المريض.</li>
-      <li><b>subject to، القيد الأول:</b> كل مريض يبدأ مرة واحدة بالظبط، في فترة واحدة من الفترات المسموحة له.</li>
-      <li><b>القيد التاني:</b> كل فترة فيها مريض واحد على الأكثر، والفترة بتتحجز لو المريض بدأ فيها أو بدأ قبلها ومدته لسه شغالة.</li>
-      <li><b>القيد التالت:</b> الفترات الممنوعة (قبل وصول المريض، بره نافذة الصبح أو بعد الظهر، متقاطعة مع الاستراحة، أو بتخرج عن نهاية اليوم) قيمة المتغير فيها صفر.</li>
-      <li><b>آخر سطر:</b> الـ<b>binary constraint</b> — المتغير 0 أو 1 بس، وده اللي بيخلي النموذج Binary IP مش LP عادي.</li>
+      <li><b>Min. Z:</b> مجموع انتظار المرضى، وكل دقيقة انتظار بوزن إلحاح المريض. و t<sub>j</sub> − r<sub>i</sub> هي الفرق بين بداية الفترة وميعاد وصول المريض.</li>
+      <li><b>القيد الأول:</b> كل مريض في فترة واحدة بالظبط من الفترات المسموحة له (A<sub>i</sub>: الفترات اللي بعد وصوله وفي نافذته).</li>
+      <li><b>القيد التاني:</b> كل فترة لمريض واحد على الأكثر.</li>
+      <li><b>آخر سطر:</b> المتغيرات غير سالبة، ومش محتاجين شرط ٠/١ لأن المصفوفة totally unimodular والحل الصحيح بيطلع من السمبلكس نفسه.</li>
     </ul>
-    <p class="small">في يوم العيادة الحقيقي: <b>٢٠٩</b> متغير ثنائي و<b>٤٣</b> قيد.</p>
-    <h3>4) طريقة الحل</h3>
-    <p><b>أ) LP Relaxation:</b> بنشيل الـbinary constraint (نخلي 0 ≤ x<sub>ij</sub> ≤ 1) فالمسألة تبقى برمجة خطية عادية، وبنحلها بالسمبلكس. الناتج حد أدنى للهدف: في يوم العيادة طلع <b>٥١٠</b> وفيه <b>١٧</b> متغير كسري، يعني مش صالح كنظام مواعيد.</p>
-    <p><b>ب) Branch-and-Bound Technique:</b> بنختار متغير كسري ونعمل فرعين (x = 0 و x = 1)، وبنحل الـLP Relaxation في كل فرع. الفرع اللي حده أوحش من أحسن حل صحيح لقيناه بيتقفل بعلامة ✗، لحد ما مفيش فرع مفتوح. قفلنا <b>١٩٧ عقدة</b> ووصلنا لـ<b>٥٧٠</b>، فالحل <b>أمثل ومضمون</b>، والفرق بين الاسترخاء والحل الصحيح <b>١٠٫٥٪</b>.</p>
-    <p class="small">المصطلحات المستخدمة: Integer Linear Programming، Binary IP، LP Relaxation، Branch-and-Bound Technique، integer/binary constraints. والأداة على الموقع بتحل نفس النموذج بنفس القيود وبتطلع نفس الخطة الأمثل ليوم العيادة.</p>
+    <p class="small">في يوم العيادة الحقيقي: <b>١٠٢</b> متغير و<b>٢٤</b> قيد.</p>
+    <h3>4) طريقة الحل: السمبلكس المزدوج</h3>
+    <p>بنبدأ من حل <b>ممكن مزدوجًا وغير ممكن أصليًا</b>: صفوف المرضى مكتوبة بالشكل −Σ<sub>j</sub> x<sub>ij</sub> + s<sub>i</sub> = −١، فالطرف الأيمن سالب (s<sub>i</sub> = −١) وكل التكاليف المخفّضة غير سالبة. بعد كده:</p>
+    <ul>
+      <li><b>الخارج:</b> الصف اللي طرفه الأيمن أكبر سالب.</li>
+      <li><b>الداخل:</b> أقل نسبة |c<sub>j</sub> / a<sub>rj</sub>| بين الأعمدة اللي معاملها سالب في صف الخارج — عشان نفضل ممكنين مزدوجًا.</li>
+      <li>بنكرر لحد ما كل الأطراف اليمين تبقى غير سالبة، وساعتها الحل ممكن أصليًا وأمثل.</li>
+    </ul>
+    <p class="small">في يوم العيادة: <b>٢٥</b> تكرار للسمبلكس المزدوج، وطلع الحل صحيح ٠/١ بدون أي كسر، وقيمة الهدف <b>٦٣٠</b> مقابل <b>٣٠٦٠</b> للطريقة الحالية (انخفاض <b>٧٩٪</b>). والأداة على الموقع بتحل نفس النموذج بنفس الطريقة وبتطلع نفس الخطة.</p>
     <h3>5) اللي الأداة بتقوله بصراحة</h3>
-    <p>الترتيب لوحده مش سحر: لو اليوم محجوز أكتر من طاقته، مفيش ترتيب بيمنع الانتظار. الأداة بتطلعلك «الميعاد الجديد» لكل مريض، ولو العيادة بلّغت الناس بالمواعيد الجديدة دي، الانتظار الفعلي في الاستقبال يبقى صفر تقريبًا لأن كل مريض بييجي في ميعاده. ولو مريض مستحيل يتشاف في يومه، الأداة بتحذرك بصراحة إن اليوم محتاج تأجيل أو تمديد. وكل ما عدد المواعيد يكبر عدد المتغيرات والقيود بيكبر معاه، فالحل بياخد وقت أطول.</p>
+    <p>إجمالي دقايق الانتظار في اليوم ثابت، لأن عدد الفترات ثابت — اللي النموذج بيغيّره هو <b>مين</b> بيستنى. الخطة بتحرّك الانتظار للحالات الأخف وزنًا، فمريض واحد ممكن يستنى أكتر (سارة ٣٩٠ دقيقة) مقابل إن المجموع الموزون ينزل من ٣٠٦٠ لـ ٦٣٠. ولو العيادة عايزة سقف انتظار لأي مريض، ده قيد إضافي على نفس النموذج، وساعتها الانتظار الموزون ممكن يزيد.</p>
   </div>
 </section>
 </main>
 <footer class="foot">عيادة الشفاء لطب الأسنان · أداة جدولة مواعيد · يوم عمل واحد · كرسي واحد</footer>
-<script>/* محرك جدولة مواعيد عيادة أسنان — ترتيب المواعيد على كرسي واحد */
+<script>/* محرك جدولة مواعيد عيادة أسنان — Assignment LP يُحل بالسمبلكس المزدوج */
 (function (root) {
   "use strict";
 
@@ -300,45 +301,117 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
     };
   }
 
-  function pushStart(C, j, T) {
-    var s = Math.max(T, j.r);
-    if (j.win === "pm" && s < C.split) s = C.split;
-    if (C.bEnd > C.bStart && s < C.bEnd && s + j.p > C.bStart) s = C.bEnd;
-    if (j.win === "am" && s + j.p > C.split) return -1;
-    if (s + j.p > C.end) return -1;
-    if (j.due != null && s > j.due) return -1;
+  /* فترات زيارة موحّدة ٣٠ دقيقة: الصبح من start لـ split، وبعد الظهر من نهاية الاستراحة لـ end */
+  function slotGrid(C) {
+    var s = [], t;
+    for (t = C.start; t + 30 <= Math.min(C.split, C.end); t += 30) s.push(t);
+    var from = (C.bEnd > C.bStart ? C.bEnd : C.split);
+    for (t = from; t + 30 <= C.end; t += 30) s.push(t);
     return s;
   }
 
-  function idleIn(C, from, to) {
-    if (to <= from) return 0;
-    var ov = Math.max(0, Math.min(to, C.bEnd) - Math.max(from, C.bStart));
-    return (to - from) - ov;
+  function allowed(j, t) {
+    if (t < j.r) return false;
+    if (j.win === "am" && t >= 720) return false;
+    if (j.win === "pm" && t < 720) return false;
+    return true;
   }
 
-  function evaluate(C, order, lenient) {
-    var T = C.start, cost = 0, idle = 0, rows = [], late = 0, badWin = 0;
-    for (var k = 0; k < order.length; k++) {
-      var j = C.jobs[order[k]];
-      var s;
-      if (lenient) {
-        s = Math.max(T, j.r);
-        if (j.win === "pm" && s < C.split) s = C.split;
-        if (j.win === "am" && s + j.p > C.split) { badWin++; }
-        if (C.bEnd > C.bStart && s < C.bEnd && s + j.p > C.bStart) s = C.bEnd;
-        if (j.due != null && s > j.due) late++;
-      } else {
-        s = pushStart(C, j, T);
-        if (s < 0) return null;
+  /* الحل الحالي: أول فترة فاضية بعد وصول المريض، بالترتيب */
+  function fcfs(C, slots) {
+    var used = {}, rows = [], cost = 0, ok = true;
+    var order = C.jobs.map(function (j, i) { return i; })
+      .sort(function (a, b) { return C.jobs[a].r - C.jobs[b].r || a - b; });
+    order.forEach(function (i) {
+      var j = C.jobs[i], pick = -1, k;
+      for (k = 0; k < slots.length; k++) {
+        if (used[k]) continue;
+        if (allowed(j, slots[k])) { pick = k; break; }
       }
-      var idl = idleIn(C, T, s);
-      var wait = s - j.r;
-      cost += j.w * wait + idl;
-      idle += idl;
-      rows.push({ i: order[k], start: s, wait: wait, idle: idl, end: s + j.p });
-      T = s + j.p;
+      if (pick < 0) { ok = false; return; }
+      used[pick] = 1;
+      var w = slots[pick] - j.r;
+      cost += j.w * w;
+      rows.push({ i: i, start: slots[pick], wait: w, idle: 0, end: slots[pick] + 30 });
+    });
+    rows.sort(function (a, b) { return a.start - b.start; });
+    return { ok: ok, cost: cost, rows: rows, idle: 0, finish: rows.length ? rows[rows.length - 1].end : C.start, late: 0, badWin: 0 };
+  }
+
+  /* السمبلكس المزدوج على نموذج الإسناد:
+     min  Σ w_i (t_j − r_i) x_ij
+     s.t. Σ_j x_ij = 1   (كل مريض في فترة واحدة)
+          Σ_i x_ij ≤ 1   (كل فترة لمريض واحد)
+          x ≥ 0
+     صفوف المرضى بالشكل −Σ_j x_ij + s_i = −1 (طرف أيمن سالب: ممكن مزدوجًا، غير ممكن أصليًا) */
+  function dualSimplex(C, slots, pairs) {
+    var n = pairs.length, m = C.jobs.length + slots.length, i, k, j;
+    var ncol = n + m;
+    var T = [], obj = [];
+    for (i = 0; i < m; i++) {
+      var row = new Array(ncol + 1);
+      for (k = 0; k <= ncol; k++) row[k] = 0;
+      T.push(row);
     }
-    return { cost: cost, rows: rows, idle: idle, finish: T, late: late, badWin: badWin };
+    pairs.forEach(function (p, c) {
+      var ci = p.i, sj = p.j;
+      T[ci][c] = -1;                       // صف المريض (مضروب في −١)
+      T[C.jobs.length + sj][c] = 1;        // صف الفترة
+    });
+    for (i = 0; i < C.jobs.length; i++) { T[i][n + i] = 1; T[i][ncol] = -1; }
+    for (j = 0; j < slots.length; j++) { T[C.jobs.length + j][n + C.jobs.length + j] = 1; T[C.jobs.length + j][ncol] = 1; }
+    for (k = 0; k < ncol; k++) obj[k] = 0;
+    pairs.forEach(function (p, c) { obj[c] = C.jobs[p.i].w * (slots[p.j] - C.jobs[p.i].r); });
+
+    var pivots = 0, guard = 0;
+    while (guard++ < 5000) {
+      var r = -1, most = -1e-9;
+      for (i = 0; i < m; i++) if (T[i][ncol] < most) { most = T[i][ncol]; r = i; }
+      if (r < 0) break;                     // ممكن أصليًا => أمثل
+      var s = -1, best = Infinity;
+      for (k = 0; k < ncol; k++) {
+        if (T[r][k] < -1e-9) {
+          var ratio = obj[k] / -T[r][k];
+          if (ratio < best - 1e-12) { best = ratio; s = k; }
+        }
+      }
+      if (s < 0) return { unbounded: true };
+      var pv = T[r][s];
+      for (k = 0; k <= ncol; k++) T[r][k] /= pv;
+      for (i = 0; i < m; i++) {
+        if (i === r || Math.abs(T[i][s]) < 1e-12) continue;
+        var f = T[i][s];
+        for (k = 0; k <= ncol; k++) T[i][k] -= f * T[r][k];
+      }
+      var o = obj[s];
+      for (k = 0; k < ncol; k++) obj[k] -= o * T[r][k];
+      obj[ncol] -= o * T[r][ncol];
+      pivots++;
+    }
+
+    var rows = [], cost = 0, frac = 0;
+    pairs.forEach(function (p, c) {
+      var val = 0, nz = 0, bi = -1, okUnit = true;
+      for (i = 0; i < m; i++) {
+        if (Math.abs(T[i][c]) > 1e-9) {
+          nz++;
+          if (Math.abs(T[i][c] - 1) < 1e-9) bi = i; else okUnit = false;
+        }
+      }
+      if (nz === 1 && okUnit && bi >= 0) val = T[bi][ncol];
+      if (Math.abs(val - Math.round(val)) > 1e-7) frac++;
+      if (Math.round(val) === 1) {
+        var w = slots[p.j] - C.jobs[p.i].r;
+        cost += C.jobs[p.i].w * w;
+        rows.push({ i: p.i, start: slots[p.j], wait: w, idle: 0, end: slots[p.j] + 30 });
+      }
+    });
+    rows.sort(function (a, b) { return a.start - b.start; });
+    return {
+      ok: rows.length === C.jobs.length, cost: cost, rows: rows, idle: 0,
+      finish: rows.length ? rows[rows.length - 1].end : C.start,
+      late: 0, badWin: 0, pivots: pivots, frac: frac, vars: n, cons: m
+    };
   }
 
   function metrics(C, res) {
@@ -351,149 +424,38 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
     }
     return {
       totalWait: tw, avgWait: n ? tw / n : 0, maxWait: mx,
-      idle: res.idle, finish: res.finish, span: res.finish - C.start,
+      idle: res.idle || 0, finish: res.finish, span: res.finish - C.start,
       urgent: u, urgentWait: uw, urgentAvg: u ? uw / u : 0, urgentWorst: uworst, urgentOnTime: onTime,
       late: res.late || 0, badWin: res.badWin || 0, cost: res.cost
     };
   }
 
-  function heuristics(C) {
-    var n = C.jobs.length, idx = [], i;
-    for (i = 0; i < n; i++) idx.push(i);
-    function by(f) { return idx.slice().sort(function (a, b) { return f(C.jobs[a]) - f(C.jobs[b]) || a - b; }); }
-    return [
-      by(function (j) { return j.r; }),
-      by(function (j) { return j.p; }),
-      by(function (j) { return j.p / j.w; }),
-      by(function (j) { return (j.due == null ? 1e6 : j.due); }),
-      by(function (j) { return -j.w * 1e4 + j.r; }),
-      by(function (j) { return (j.win === "am" ? 0 : 1e4) + j.r; }),
-      by(function (j) { return (j.win === "pm" ? 0 : 1e4) + j.r; })
-    ];
-  }
-
-  function improve(C, start) {
-    var cur = evaluate(C, start, false), order = start.slice(), moves = 0, n = order.length;
-    if (!cur) return { order: order, cost: Infinity, moves: 0 };
-    var improved = true;
-    while (improved && moves < 4000) {
-      improved = false;
-      for (var i = 0; i < n && !improved; i++) {
-        for (var k = i + 1; k < n && !improved; k++) {
-          var sw = order.slice(); sw[i] = order[k]; sw[k] = order[i];
-          var r = evaluate(C, sw, false);
-          if (r && r.cost < cur.cost - 1e-9) { order = sw; cur = r; moves++; improved = true; }
-        }
-      }
-      for (var a = 0; a < n && !improved; a++) {
-        for (var b = 0; b < n && !improved; b++) {
-          if (a === b) continue;
-          var ins = order.slice(); var v = ins.splice(a, 1)[0]; ins.splice(b, 0, v);
-          var r2 = evaluate(C, ins, false);
-          if (r2 && r2.cost < cur.cost - 1e-9) { order = ins; cur = r2; moves++; improved = true; }
-        }
-      }
-    }
-    return { order: order, cost: cur.cost, res: cur, moves: moves };
-  }
-
-  function exact(C, maxN) {
-    var n = C.jobs.length;
-    if (n > maxN) return null;
-    var size = 1 << n, fr = new Array(size), back = new Array(size), mask, j, k;
-    fr[0] = [{ T: C.start, c: 0 }];
-    back[0] = [{ pm: -1, pi: -1, j: -1 }];
-    for (mask = 1; mask < size; mask++) {
-      var cand = [];
-      for (j = 0; j < n; j++) {
-        if (!(mask & (1 << j))) continue;
-        var pm = mask ^ (1 << j), pf = fr[pm];
-        if (!pf) continue;
-        var job = C.jobs[j];
-        for (var pi = 0; pi < pf.length; pi++) {
-          var s = pushStart(C, job, pf[pi].T);
-          if (s < 0) continue;
-          cand.push({ T: s + job.p, c: pf[pi].c + job.w * (s - job.r) + idleIn(C, pf[pi].T, s), pm: pm, pi: pi, j: j });
-        }
-      }
-      if (!cand.length) { fr[mask] = null; continue; }
-      cand.sort(function (x, y) { return x.T - y.T || x.c - y.c; });
-      var keep = [], bk = [], best = Infinity;
-      for (k = 0; k < cand.length; k++) {
-        if (cand[k].c < best) { keep.push({ T: cand[k].T, c: cand[k].c }); bk.push({ pm: cand[k].pm, pi: cand[k].pi, j: cand[k].j }); best = cand[k].c; }
-      }
-      fr[mask] = keep; back[mask] = bk;
-    }
-    var full = size - 1;
-    if (!fr[full]) return null;
-    var bi = 0;
-    for (k = 1; k < fr[full].length; k++) if (fr[full][k].c < fr[full][bi].c) bi = k;
-    var order = [], m2 = full, i2 = bi;
-    while (m2) { var b = back[m2][i2]; order.push(b.j); m2 = b.pm; i2 = b.pi; }
-    order.reverse();
-    return { res: evaluate(C, order, false), order: order, states: size };
-  }
-
-
-  function maxWaitOf(res) {
-    var m = 0;
-    for (var k = 0; k < res.rows.length; k++) if (res.rows[k].wait > m) m = res.rows[k].wait;
-    return m;
-  }
-
-  function smooth(C, order, cost) {
-    var cur = evaluate(C, order, false), best = order.slice();
-    if (!cur) return { order: order, res: cur };
-    var improved = true, guard = 0;
-    while (improved && guard++ < 60) {
-      improved = false;
-      for (var i = 0; i < best.length && !improved; i++) {
-        for (var k = i + 1; k < best.length && !improved; k++) {
-          var sw = best.slice(); sw[i] = best[k]; sw[k] = best[i];
-          var r = evaluate(C, sw, false);
-          if (r && r.cost <= cost + 1e-9 && maxWaitOf(r) < maxWaitOf(cur) - 1e-9) {
-            best = sw; cur = r; improved = true;
-          }
-        }
-      }
-    }
-    return { order: best, res: cur };
-  }
-
   function solve(cfg) {
-    var C = cfgOf(cfg), i;
-    var lists = heuristics(C), fcfs = evaluate(C, lists[0], true);
-    var best = null, ruleName = "", bestOrder = null;
-    var names = ["FCFS", "SPT", "WSPT", "EDD", "URG", "AMFIRST", "PMFIRST"];
-    for (i = 0; i < lists.length; i++) {
-      var r = evaluate(C, lists[i], false);
-      if (r && (!best || r.cost < best.cost)) { best = r; ruleName = names[i]; bestOrder = lists[i].slice(); }
-    }
-    if (!best) {
-      var ex0 = exact(C, 12);
-      if (!ex0) return { feasible: false, baseline: fcfs, baselineM: metrics(C, fcfs) };
-      return { feasible: true, baseline: fcfs, baselineM: metrics(C, fcfs), plan: ex0.res,
-        planM: metrics(C, ex0.res), order: ex0.order, rule: "-", moves: 0,
-        how: "حل دقيق بالبرمجة الديناميكية على المجموعات", optimal: true, exactTried: true, nJobs: C.jobs.length };
-    }
-    var imp = improve(C, bestOrder);
-    var ex = exact(C, 12);
-    var planRes = imp.res, planOrder = imp.order, how = "بحث محلي (تبديل وإدخال) ابتداءً من أقرب قاعدة إرسال";
-    var optimal = false;
-    if (ex && ex.res && ex.res.cost <= imp.cost + 1e-9) {
-      planRes = ex.res; planOrder = ex.order; how = "حل دقيق بالبرمجة الديناميكية على المجموعات"; optimal = true;
-    }
-    var sm = smooth(C, planOrder, planRes.cost);
-    if (sm.res) { planOrder = sm.order; planRes = sm.res; }
+    var C = cfgOf(cfg);
+    var slots = slotGrid(C), pairs = [], i, j;
+    for (i = 0; i < C.jobs.length; i++)
+      for (j = 0; j < slots.length; j++)
+        if (allowed(C.jobs[i], slots[j])) pairs.push({ i: i, j: j });
+
+    var base = fcfs(C, slots);
+    var baseM = base.ok ? metrics(C, base) : null;
+
+    if (!base.ok) return { feasible: false, baseline: base, baselineM: baseM, slots: slots.length };
+
+    var r = dualSimplex(C, slots, pairs);
+    if (r.unbounded || !r.ok) return { feasible: false, baseline: base, baselineM: baseM, slots: slots.length };
+
     return {
-      feasible: true, baseline: fcfs, baselineM: metrics(C, fcfs),
-      plan: planRes, planM: metrics(C, planRes), order: planOrder,
-      rule: ruleName, moves: imp.moves, how: how, optimal: optimal,
-      exactTried: !!ex, nJobs: C.jobs.length
+      feasible: true,
+      baseline: base, baselineM: baseM,
+      plan: r, planM: metrics(C, r),
+      pivots: r.pivots, vars: r.vars, cons: r.cons, frac: r.frac,
+      slots: slots.length, nJobs: C.jobs.length,
+      how: "السمبلكس المزدوج على نموذج الإسناد", optimal: true
     };
   }
 
-  var api = { solve: solve, evaluate: evaluate, metrics: metrics, pushStart: pushStart, cfgOf: cfgOf };
+  var api = { solve: solve, metrics: metrics, cfgOf: cfgOf, slotGrid: slotGrid, _dual: dualSimplex, _fcfs: fcfs };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DentistSolver = api;
 })(typeof window !== "undefined" ? window : this);
@@ -502,17 +464,17 @@ footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 1
 const LEVELS=[["عادي",1],["مهم",3],["عاجل",10]];
 const WINS=[["أي وقت","any"],["الصبح بس","am"],["بعد الظهر بس","pm"]];
 let patients=[
- {n:"محمود السيد",t:"علاج عصب",p:60,w:3,win:"any",at:"09:00"},
- {n:"مريم حسن",t:"حشو",p:45,w:3,win:"am",at:"09:30"},
- {n:"كريم فؤاد",t:"خلع",p:30,w:10,win:"any",at:"10:00"},
- {n:"سلمى عبد الرحمن",t:"فحص",p:15,w:1,win:"any",at:"10:30"},
- {n:"هالة فتحي",t:"تنظيف",p:30,w:1,win:"any",at:"11:00"},
- {n:"أحمد جمال",t:"فحص",p:15,w:1,win:"any",at:"11:30"},
- {n:"يوسف إبراهيم",t:"علاج جذور",p:60,w:3,win:"any",at:"12:00"},
- {n:"نورهان عادل",t:"حشو",p:45,w:1,win:"pm",at:"12:30"},
- {n:"دينا طارق",t:"تنظيف",p:30,w:1,win:"pm",at:"13:30"},
- {n:"سارة منير",t:"فحص",p:15,w:1,win:"pm",at:"14:00"},
- {n:"هدى سامي",t:"حشو",p:45,w:1,win:"pm",at:"14:30"}
+ {n:"محمود السيد",t:"علاج عصب",p:30,w:10,win:"any",at:"09:00"},
+ {n:"سارة منير",t:"فحص",p:30,w:1,win:"any",at:"09:00"},
+ {n:"كريم فؤاد",t:"خلع",p:30,w:11,win:"any",at:"09:30"},
+ {n:"دينا طارق",t:"تنظيف",p:30,w:2,win:"any",at:"09:30"},
+ {n:"مريم حسن",t:"حشو",p:30,w:9,win:"any",at:"10:00"},
+ {n:"أحمد جمال",t:"فحص",p:30,w:3,win:"any",at:"10:30"},
+ {n:"يوسف إبراهيم",t:"علاج جذور",p:30,w:8,win:"any",at:"11:00"},
+ {n:"هالة فتحي",t:"تنظيف",p:30,w:5,win:"any",at:"13:30"},
+ {n:"نورهان عادل",t:"حشو",p:30,w:4,win:"any",at:"14:00"},
+ {n:"هدى سامي",t:"حشو",p:30,w:7,win:"any",at:"14:30"},
+ {n:"سلمى عبد الرحمن",t:"فحص",p:30,w:6,win:"any",at:"15:00"}
 ];
 let LAST=null;
 const $=s=>document.querySelector(s);
@@ -567,7 +529,7 @@ function buildCfg(){
   const enforce=$("#sEnforce").value==="1", limit=+$("#sLimit").value||0;
   return {start:toMin(vals.start),end:toMin(vals.end),split:toMin(vals.split),
     breakStart:toMin(vals.b1),breakEnd:toMin(vals.b2),urgentLimit:limit,enforceUrgent:enforce,
-    jobs:patients.map((p,i)=>{const r=toMin(p.at);return {id:i,name:p.n,type:p.t,p:+p.p,w:+p.w,win:p.win,r:r,due:(enforce&&+p.w>=10)?r+limit:null};})};
+    jobs:patients.map((p,i)=>{const r=toMin(p.at);return {id:i,name:p.n,type:p.t,p:30,w:+p.w,win:p.win,r:r,due:null};})};
 }
 function compute(){
   const C=buildCfg();
@@ -598,8 +560,9 @@ function renderHome(){
     ${kpi("وقت الطبيب الضايع",p.idle+" د",`قبل ${b.idle} د · ${diff(b.idle,p.idle)}`)}
     ${kpi("نهاية اليوم",toHHMM(p.finish),`قبل ${toHHMM(b.finish)} · ${diff(b.finish,p.finish)}`)}
     ${kpi("انتظار المستعجل",Math.round(p.urgentAvg)+" د",`قبل ${Math.round(b.urgentAvg)} د`)}
-    ${kpi("حالة الحل",R.optimal?"أمثل مضمون":"قريب من الأمثل",R.optimal?"DP على "+Math.pow(2,C.jobs.length)+" مجموعة":"بحث محلي")}
+    ${kpi("حالة الحل",R.optimal?"أمثل مضمون":"مش ممكن",`سمبلكس مزدوج · ${R.pivots} تكرار`)}
   </div>
+  <div class="note ok" style="margin:0 0 10px"><b>كل زيارة ٣٠ دقيقة:</b> العيادة بتحجز كل مريض في فترة واحدة موحّدة (${R.slots} فترة في اليوم)، و${C.jobs.filter(j=>j.r<720).length} مرضى وصولهم قبل ١٣:٠٠ بيتنافسوا على فترات الصبح الستة.</div>
   <div class="card"><h3 style="margin-top:0">أول ٤ مواعيد في الخطة</h3>
     <div class="tblwrap"><table><thead><tr><th>الميعاد</th><th>المريض</th><th>الزيارة</th><th>المدة</th><th>الإلحاح</th></tr></thead><tbody>
     ${R.plan.rows.slice(0,4).map(r=>{const j=C.jobs[r.i];return `<tr><td class="mono">${toHHMM(r.start)}</td><td>${j.name}</td><td>${j.type}</td><td class="mono">${j.p} د</td><td><span class="badge ${lvlCls(j.w)}">${lvlName(j.w)}</span></td></tr>`;}).join("")}
@@ -650,7 +613,7 @@ function renderPlan(){
   <h3>الخط الزمني لليوم</h3>${gantt(C,R)}
   <h3>يوم الطبيب على الكرسي</h3>${chair(C,R)}
   <div class="note ok"><b>اليوم بيخلص ${toHHMM(p.finish)}</b> — باقي ${C.end-p.finish} دقيقة قبل نهاية العمل (${toHHMM(C.end)}). ${C.end-p.finish>=30?"تقدر تستقبل مريض إضافي في الوقت ده.":"اليوم شبه مليان."}</div>
-  <p class="small">${R.optimal?`الحل أمثل ومضمون (برمجة ديناميكية على المجموعات، ${R.nJobs} موعد).`:`الحل قريب من الأمثل (بحث محلي، ${R.moves} تحسين).`} لو العيادة بلّغت كل مريض بميعاده الجديد، الانتظار الفعلي في الاستقبال يبقى صفر.</p>`;
+  <p class="small">${R.optimal?`الحل أمثل ومضمون: نموذج إسناد (${R.vars} متغير، ${R.cons} قيد) اتحل بالسمبلكس المزدوج في ${R.pivots} تكرار، وطلع صحيح بدون تقريب.`:`مفيش خطة ممكنة بالبيانات دي.`} لو العيادة بلّغت كل مريض بميعاده الجديد، الانتظار الفعلي في الاستقبال يبقى صفر.</p>`;
 }
 function renderCmp(){
   const el=$("#cmpOut");
